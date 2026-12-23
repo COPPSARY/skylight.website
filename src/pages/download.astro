@@ -1,69 +1,116 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CHECK, DOWNLOAD, ISSUES, LATEST, RELEASES, REPO, SIZE, VERSION, path, source } from '../data/site';
+import { BUILDS, CHECK, FILES, ISSUES, LATEST, RELEASES, REPO, VERSION, path, source } from '../data/site';
+import { NAMES, SYSTEMS } from '../data/system';
 const day = new Date(LATEST.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const facts = [
-  ['Version', `${VERSION}, ${day}`],
-  ['File', `${LATEST.file}, ${SIZE}`],
-  ['Runs on', 'Windows 11, 64-bit Intel or AMD'],
-  ['Memory', 'About 5 MB at rest, 10 to 20 MB in use'],
-  ['Rights', 'No administrator needed'],
-  ['Price', 'Free'],
-];
-const open = [
-  ['What goes online', 'Every web request is made in this one file. Only the lyrics search and the Discord connection use it.', 'web.rs', 'crates/skylight/src/sources/web.rs'],
-  ['What it adds to your AI tools', 'The entries it writes to their settings, the copy it saves first, and how it takes them out again.', 'connect.rs', 'crates/skylight/src/connect.rs'],
-  ['What glass sees', 'How it looks at the screen behind the island, blurs it and lets it go. Nothing is saved.', 'behind.rs', 'crates/skylight/src/sources/behind.rs'],
-  ['What the setup does', 'Every file, setting and startup entry it adds, and removes.', 'setup.iss', 'packaging/setup.iss'],
-];
-const check = `Get-FileHash ${LATEST.file}`;
+const runs = {
+  windows: 'Windows 11, 64-bit Intel or AMD',
+  mac: 'macOS 13 or later, Apple silicon or Intel',
+  linux: 'Ubuntu 22.04 or newer with GNOME, 64-bit Intel or AMD',
+};
+const extra = {
+  windows: [['Memory', 'About 5 MB at rest, 10 to 20 MB in use'], ['Rights', 'No administrator needed']],
+  mac: [['Memory', 'About 10 to 20 MB, 4 MB more with a song']],
+  linux: [['Needs', 'PipeWire for sound'], ['Rights', 'No root needed']],
+};
+const get = { windows: 'Download for Windows', mac: 'Download for Mac', linux: 'Download for Linux' };
+const next = { windows: 'open SkylightSetup', mac: 'open the disk image', linux: 'unpack it' };
+const unpack = `tar -xzf ${FILES.linux.name}`;
+const folder = FILES.linux.name.replace('.tar.gz', '');
+const install = `./${folder}/install.sh`;
+const steps = {
+  windows: [
+    ['Open', `Open ${FILES.windows.name}. It installs for you only, so it needs no administrator rights.`],
+    ['Choose', 'Two ticks: open Skylight when you sign in, and add the sky command to your terminals.'],
+    ['Look up', 'The island is at the top of your screen. Rest the pointer on it, and it opens.'],
+  ],
+  mac: [
+    ['Drag', `Open ${FILES.mac.name} and drag Skylight onto Applications.`],
+    ['Allow', 'Open it there. macOS stops it the first time: allow it in System Settings, under Privacy & Security, with "Open Anyway".'],
+    ['Look up', 'The island is at the top of your screen. Rest the pointer on it, and it opens.'],
+  ],
+  linux: [
+    ['Unpack', 'Unpack the download, in a terminal or in your file manager.'],
+    ['Install', 'Run the install script in the folder. It installs for you only, so it needs no root.'],
+    ['Look up', 'The island is at the top of your screen. Rest the pointer on it, and it opens.'],
+  ],
+};
+const check = { windows: `Get-FileHash ${FILES.windows.name}`, mac: `shasum -a 256 ${FILES.mac.name}`, linux: `sha256sum ${FILES.linux.name}` };
+// PowerShell writes it in capitals, the others do not.
+const sum = { windows: FILES.windows.sha256.toUpperCase(), mac: FILES.mac.sha256, linux: FILES.linux.sha256 };
+const leave = '/Applications/Skylight.app/Contents/MacOS/skylight --disconnect';
 const make = 'cargo build --release --workspace';
-const steps = [
-  ['Open', `Open ${LATEST.file}. It installs for you only, so it needs no administrator rights.`],
-  ['Choose', 'Two ticks: open Skylight when you sign in, and add the sky command to your terminals.'],
-  ['Look up', 'The island is at the top of your screen. Rest the pointer on it, and it opens.'],
-];
+const open = [
+  ['What goes online', 'Every web request goes through this one file. Lyrics and Discord use it, and on Linux so do album covers that a player keeps online.', 'web.rs', 'web'],
+  ['What it adds to your AI tools', 'The entries it writes to their settings, the copy it saves first, and how it takes them out again.', 'connect.rs', 'connect'],
+  ['What glass sees', 'How it looks at the screen behind the island on Windows, blurs it and lets it go. On a Mac the system does the blur, and on Linux nothing is looked at.', 'behind.rs', 'glass'],
+] as const;
+const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac'], ['Linux', 'install.sh', 'linux']] as const;
 ---
 <Base name="Download" time="sunrise" og="download"
-  title={`Download Skylight ${VERSION} for Windows 11`}
-  description={`Download Skylight ${VERSION}, a free live island for Windows 11. ${SIZE}, no administrator rights. How to install, update and uninstall. Ubuntu Linux is coming soon.`}>
-  <div class="inner">
+  title={`Download Skylight ${VERSION} for Windows, Mac and Linux`}
+  description={`Download Skylight ${VERSION}, a free and open source island for Windows 11, macOS 13 and Ubuntu 22.04 or newer. How to install, check, update and remove it.`}>
+  <div class="inner get-page">
+    {SYSTEMS.map((s) => <i class="top" id={s}></i>)}
     <header class="get">
       <div class="title">
         <h1>Download Skylight</h1>
-        <p>A small island for the top of your screen. Here is what you get, before you get it.</p>
+        <p>A small island for the top of your screen, on Windows, Mac and Linux. Here is what you get, before you get it.</p>
       </div>
       <div class="file now">
-        <h2>For Windows</h2>
-        <dl>{facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
-        <a class="button" href={DOWNLOAD} data-download>Download the setup</a>
+        <fieldset class="pick">
+          <legend class="visually-hidden">Your system</legend>
+          {SYSTEMS.map((s, i) => <label><input type="radio" name="system" id={`os-${s}`} value={s} checked={i === 0} /><span>{NAMES[s]}</span></label>)}
+        </fieldset>
+        {SYSTEMS.map((s) => (
+          <div data-for={s}>
+            <h2 class="visually-hidden">For {NAMES[s]}</h2>
+            <dl>
+              {[['Version', `${VERSION}, ${day}`], ['File', `${FILES[s].name}, ${FILES[s].mb}`], ['Runs on', runs[s]], ...extra[s], ['Price', 'Free and open source']]
+                .map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}
+            </dl>
+            <a class="button" href={FILES[s].url} data-download={next[s]}>{get[s]}</a>
+          </div>
+        ))}
         <a class="button quiet" href={REPO}>View the source code</a>
-        <p class="fine">Windows may warn you, because the programs are not signed. <a href="#warning">What that means</a></p>
-      </div>
-      <div class="file later">
-        <h2>For Ubuntu Linux</h2>
-        <p><strong>Coming soon.</strong> There is no date yet. New versions are announced <a href={RELEASES}>on GitHub</a>.</p>
+        <p class="fine" data-for="windows">Windows may warn you, because the programs are not signed. <a href="#warning">What that means</a></p>
+        <p class="fine" data-for="mac">macOS stops it the first time, because Apple has not checked it. <a href="#warning">What to do</a></p>
+        <p class="fine" data-for="linux">Made for GNOME on Wayland. <a href="#limits">What it cannot do there</a></p>
       </div>
     </header>
     <section id="before" aria-labelledby="before-title">
       <h2 id="before-title">Good to know first</h2>
       <ul class="know">
-        <li><h3>It can open by itself</h3><p>Skylight starts when you sign in, unless you clear that tick in the setup. You can change it later in the settings.</p></li>
-        <li><h3>It connects to your AI tools</h3><p>It adds a few entries to the settings of Claude Code, Codex and Antigravity, if you have them, after saving a copy. <a href={path('/ai/')}>How it connects</a></p></li>
-        <li><h3>It keeps your data here</h3><p>There is no account. Only lyrics searches go online, and Discord if you connect it. <a href={path('/privacy/')}>What stays, what leaves</a></p></li>
+        <li>
+          <h3>It can open by itself</h3>
+          <p data-for="windows">Skylight starts when you sign in, unless you clear that tick in the setup. You can change it later in the settings.</p>
+          <p data-for="mac">Skylight does not start at login until you turn that on. It is in the settings, under General.</p>
+          <p data-for="linux">Skylight starts when you sign in, unless you add <code>--no-startup</code> when you install it. You can change it later in the settings.</p>
+        </li>
+        <li><h3>It connects to your AI tools</h3><p>It adds a few entries to the settings of Claude Code, Codex and Antigravity, if you have them, after saving a copy. <a href={path('/ai/#connect')}>How it connects</a></p></li>
+        <li><h3>It keeps your data here</h3><p>There is no account. Very little goes online, such as lyrics searches, which you can turn off. <a href={path('/privacy/')}>What stays, what leaves</a></p></li>
       </ul>
-    </section>
-    <section id="source" aria-labelledby="source-title">
-      <h2 id="source-title">Do not take our word for it</h2>
-      <p class="lead">All of Skylight's source code is on GitHub for anyone to read. These are the parts people ask about first, as they are in version {VERSION}.</p>
-      <ul class="open">{open.map(([what, text, name, file]) => <li><h3>{what}</h3><p>{text}</p><a href={source(file)}>Read <code>{name}</code></a></li>)}</ul>
-      <p class="lead">The setup is built by the maker, not by GitHub. To be sure that what you run is what you read, <a href="#build">build it yourself</a>.</p>
     </section>
     <section id="steps" aria-labelledby="steps-title">
       <h2 id="steps-title">Then, three steps</h2>
-      <ol class="steps">{steps.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>
+      {SYSTEMS.map((s) => <ol class="steps" data-for={s}>{steps[s].map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>)}
+      <div class="run" data-for="linux">
+        <p>In a terminal, in the folder of the download:</p>
+        {[unpack, install].map((c) => <div class="command"><code>{c}</code><button class="button quiet" type="button" data-copy={c}>Copy</button></div>)}
+      </div>
     </section>
-    <section class="split" id="warning">
+    <section id="source" aria-labelledby="source-title">
+      <h2 id="source-title">Do not take our word for it</h2>
+      <p class="lead">Skylight is open source, under the <a href={source('license')}>MIT license</a>. Anyone can read all of it. These are the parts people ask about first, as they are in version {VERSION}.</p>
+      <ul class="open">
+        {open.map(([what, text, name, file]) => <li><h3>{what}</h3><p>{text}</p><a href={source(file)}>Read <code>{name}</code></a></li>)}
+        <li><h3>What installing does</h3><p>Every file, setting and startup entry that is added, for each system.</p><span class="reads">{setup.map(([system, name, file]) => <a href={source(file)}>{system}: <code>{name}</code></a>)}</span></li>
+      </ul>
+      {LATEST.built
+        ? <p class="lead">You do not have to trust our computers either. GitHub's own machines built these files from that source. <a href={BUILDS}>Watch them do it</a>, or <a href={source('builds')}>read how</a>. You can also <a href="#build">build it yourself</a>.</p>
+        : <p class="lead">These files are built by the maker, not by GitHub. To be sure that what you run is what you read, <a href="#build">build it yourself</a>.</p>}
+    </section>
+    <section class="split" id="warning" data-for="windows">
       <h2>If Windows warns you</h2>
       <div class="prose">
         <h3 class="first">A blue window</h3>
@@ -72,45 +119,114 @@ const steps = [
         <h3 id="antivirus">An antivirus alert</h3>
         <p>This is a different warning. Microsoft Defender has flagged test builds of Skylight as <code>Persistence.A!ml</code>. That name stands for a guess about behaviour: a new, unsigned program that starts with Windows. Skylight does start with Windows, unless you clear that tick in the setup.</p>
         <p>Leave your antivirus on. Check the file as shown below, and if it does not match, delete it. If it matches and is still flagged, you can <a href={CHECK}>ask Microsoft to look at it</a>, and please <a href={ISSUES}>tell us</a> the name of the alert. If you are in doubt, do not install it.</p>
-        <h3>Check the file</h3>
-        <p>Run this in the folder of the download:</p>
-        <div class="command"><code>{check}</code><button class="button quiet" type="button" data-copy={check}>Copy</button></div>
-        {LATEST.sha256
-          ? <><p>For version {VERSION} it must show:</p><p><code class="hash">{LATEST.sha256.toUpperCase()}</code></p></>
-          : <p>Compare it with the SHA-256 beside the file on the <a href={LATEST.url}>release page of version {VERSION}</a>.</p>}
+      </div>
+    </section>
+    <section class="split" data-for="mac">
+      <h2>If macOS stops it</h2>
+      <div class="prose">
+        <p>It will, the first time. Apple checks apps for developers who pay for that, and Skylight is not one of them. It does not mean that something was found.</p>
+        <p>If you trust the download, open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, and choose <strong>Open Anyway</strong>. If you are not sure, check the file first, or read and build the source yourself.</p>
+        <h3>What macOS asks later</h3>
+        <p>It asks before Skylight may see Bluetooth devices. It may also ask before Skylight listens to what is playing, which is only used to draw the level bars. Saying no turns off just that part.</p>
+      </div>
+    </section>
+    <section class="split" id="limits" data-for="linux">
+      <h2>What Linux keeps from it</h2>
+      <div class="prose">
+        <p>Skylight is made for GNOME on Wayland, where it runs through XWayland. For sound it needs PipeWire, with <code>pw-dump</code>, <code>pw-record</code> and <code>wpctl</code>. The desktop does not allow everything:</p>
+        <ul>
+          <li>It hides by itself only over X apps in full screen. To keep it out of the way everywhere, set "Auto hide" to "Always".</li>
+          <li>Glass is clear, not blurred, as no app may look at the screen.</li>
+          <li>It cannot be left out of screenshots and screen sharing.</li>
+          <li>The Discord sign-in is in a file only you can read, but it is not encrypted.</li>
+        </ul>
+        <p>Your shortcuts are added to those of the desktop.</p>
+      </div>
+    </section>
+    <section class="split" id="check">
+      <h2>Check the file</h2>
+      <div class="prose">
+        {SYSTEMS.map((s) => (
+          <div class="prose" data-for={s}>
+            <p>Run this in {s === 'windows' ? 'PowerShell' : 'a terminal'}, in the folder of the download:</p>
+            <div class="command"><code>{check[s]}</code><button class="button quiet" type="button" data-copy={check[s]}>Copy</button></div>
+            {sum[s]
+              ? <><p>For version {VERSION} it must show:</p><p><code class="hash">{sum[s]}</code></p></>
+              : <p>Compare it with the SHA-256 beside the file on the <a href={LATEST.url}>release page of version {VERSION}</a>.</p>}
+          </div>
+        ))}
       </div>
     </section>
     <section class="split" id="update">
       <h2>Update or remove</h2>
-      <div class="prose">
+      <div class="prose" data-for="windows">
         <p><strong>Update:</strong> open the newer setup. It closes the island, replaces it, and opens it again. Your settings stay. A version from before the name Skylight is replaced too.</p>
-        <p><strong>Keep it from starting:</strong> open the settings, then General, and turn off opening at sign-in.</p>
+        <p><strong>Keep it from starting:</strong> open the settings, then General, and turn off "Start with Windows".</p>
         <p><strong>Remove:</strong> open Installed apps in the Windows settings and uninstall Skylight. What it added to the settings of your AI tools goes too, and so does the Discord sign-in.</p>
+      </div>
+      <div class="prose" data-for="mac">
+        <p><strong>Update:</strong> quit Skylight, then drag the newer one onto Applications and open it. Your settings stay.</p>
+        <p><strong>Remove:</strong> first run this. It takes its entries out of the settings of your AI tools, and turns off starting at login:</p>
+        <div class="command"><code>{leave}</code><button class="button quiet" type="button" data-copy={leave}>Copy</button></div>
+        <p>Then quit it, delete the app, and delete <code>~/Library/Application Support/Skylight</code>.</p>
+      </div>
+      <div class="prose" data-for="linux">
+        <p><strong>Update:</strong> unpack the newer download and run its <code>install.sh</code>. It closes the island, replaces it, and opens it again. Your settings stay.</p>
+        <p><strong>Keep it from starting:</strong> open the settings, then General, and turn off "Start when you sign in".</p>
+        <p><strong>Remove:</strong> run <code>uninstall.sh</code> in the same folder. What it added to the settings of your AI tools goes too, and so does the Discord sign-in. Add <code>--settings</code> to delete your settings as well.</p>
       </div>
     </section>
     <section class="split" id="build">
       <h2>Other ways</h2>
       <div class="prose">
-        <h3 class="first">A zip with scripts</h3>
-        <p>The <a href={LATEST.url}>release page</a> also has a zip. Unpack all of it and double-click <code>Install</code>. Keep the folder, since <code>uninstall.ps1</code> in it removes Skylight again.</p>
-        <h3>Build it yourself</h3>
-        <p>You need Rust with the MSVC toolchain, and the Windows 11 SDK. Get the source from <a href={REPO}>GitHub</a>, then run:</p>
-        <div class="command"><code>{make}</code><button class="button quiet" type="button" data-copy={make}>Copy</button></div>
-        <p>The program is then in <code>target\release\skylight.exe</code>. Older versions are on the <a href={RELEASES}>releases page</a>.</p>
+        <div class="prose" data-for="windows">
+          <h3 class="first">A zip with scripts</h3>
+          <p>The <a href={LATEST.url}>release page</a> also has a zip. Unpack all of it and double-click <code>Install</code>. Keep the folder, since <code>uninstall.ps1</code> in it removes Skylight again.</p>
+        </div>
+        <h3 class="self">Build it yourself</h3>
+        <p data-for="windows">You need Rust with the MSVC toolchain, and the Windows 11 SDK. Get the source from <a href={REPO}>GitHub</a>, then run:</p>
+        <p data-for="mac">You need Rust and the Xcode command line tools. Get the source from <a href={REPO}>GitHub</a>, then run:</p>
+        <p data-for="linux">You need Rust and a C compiler. Get the source from <a href={REPO}>GitHub</a>, then run:</p>
+        <div class="command" data-for="mac"><code>packaging/macos/package.sh</code><button class="button quiet" type="button" data-copy="packaging/macos/package.sh">Copy</button></div>
+        <div class="command" data-for="windows linux"><code>{make}</code><button class="button quiet" type="button" data-copy={make}>Copy</button></div>
+        <p data-for="windows">The program is then in <code>target\release\skylight.exe</code>.</p>
+        <p data-for="mac">The app is then in <code>dist/Skylight.app</code>. Move it to Applications.</p>
+        <p data-for="linux">Then install it with <code>packaging/linux/install.sh</code>.</p>
+        <p>Older versions are on the <a href={RELEASES}>releases page</a>. The macOS and Linux versions are new, so please <a href={ISSUES}>report anything odd</a>.</p>
       </div>
     </section>
   </div>
+  <script>
+    import { SYSTEMS, here } from '../data/system';
+    // The visitor's own system first, unless the address names one, as in /download/#mac.
+    const pick = () => {
+      const named = SYSTEMS.find((s) => location.hash === `#${s}`);
+      const box = document.querySelector<HTMLInputElement>(`#os-${named ?? here()}`);
+      if (box) box.checked = true;
+    };
+    document.addEventListener('astro:page-load', pick);
+    addEventListener('hashchange', () => { if (SYSTEMS.some((s) => location.hash === `#${s}`)) pick(); });
+  </script>
 </Base>
 <style>
   .prose h3.first { margin-top: 0; }
-  .inner > header.get { display: grid; grid-template: 'title now' 1fr 'later now' auto / minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px clamp(28px, 6vw, 110px); max-width: none; }
+  .inner > header.get { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px clamp(28px, 6vw, 110px); max-width: none; }
   .inner:has(.get) { padding-top: clamp(150px, 20vh, 240px); }
-  .title { grid-area: title; padding-bottom: 40px; }
-  .now { grid-area: now; }
-  .later { grid-area: later; justify-self: start; max-width: 30em; }
+  /* Where links such as /download/#mac lead: the top of the page. */
+  .top { position: absolute; top: 0; }
+  .title { padding-bottom: 40px; }
   .file { padding: clamp(24px, 2.6vw, 40px); border-radius: var(--pane); background: var(--veil); }
-  .file.later { border-radius: var(--pane-flip); }
-  .file h2 { font-size: 30px; }
+  /* Everything on the page follows the system that is picked, without scripts too. */
+  .get-page:has(#os-windows:checked) [data-for]:not([data-for~='windows']),
+  .get-page:has(#os-mac:checked) [data-for]:not([data-for~='mac']),
+  .get-page:has(#os-linux:checked) [data-for]:not([data-for~='linux']) { display: none; }
+  .pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0; padding: 4px; border: 0; border-radius: 27px 8px 20px 8px; background: color-mix(in srgb, var(--ink) 9%, transparent); }
+  .pick label { position: relative; display: grid; cursor: pointer; }
+  .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pick span { display: grid; place-items: center; min-height: 46px; border-radius: 23px 6px 16px 6px; font-weight: 620; transition: background 0.2s, color 0.2s; }
+  .pick label:hover span { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .pick :checked + span, .pick label:hover :checked + span { background: var(--ink); color: var(--paper); }
+  .pick :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
   .file dl { margin: 18px 0 28px; }
   .file dl div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 16px; padding: 11px 0; }
   .file dl div + div { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
@@ -118,13 +234,15 @@ const steps = [
   .file dd { overflow-wrap: anywhere; margin: 0; font-weight: 620; color: var(--ink); }
   .file .button { width: 100%; justify-content: center; }
   .inner > header .file p { margin-top: 18px; font-size: 15px; }
-  .file .button + .button { margin-top: 10px; }
+  .file > .button { margin-top: 10px; }
   .lead { max-width: 38em; font-size: clamp(18px, 1.5vw, 21px); }
   .open { list-style: none; margin: 48px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .open li { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 40px); border-radius: var(--pane); background: var(--veil); }
   .open li:nth-child(even) { border-radius: var(--pane-flip); }
   .open p { margin: 12px 0 24px; }
-  .open a { margin-top: auto; align-self: start; font-weight: 620; }
+  .open a { font-weight: 620; }
+  .open li > a, .reads { margin-top: auto; align-self: start; }
+  .reads { display: flex; flex-wrap: wrap; gap: 6px 22px; }
   .know { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 4vw, 72px); }
   .know p { margin-top: 12px; }
   .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -134,6 +252,8 @@ const steps = [
   .steps li::before { content: counter(step); margin-bottom: auto; text-align: right; font-size: 120px; font-weight: 640; line-height: 0.8; letter-spacing: -0.06em; }
   .steps h3 { font-size: clamp(30px, 3.2vw, 48px); }
   .steps p { margin-top: 12px; overflow-wrap: anywhere; }
+  .run { max-width: 44em; margin-top: 56px; display: grid; gap: 14px; }
+  .get-page:not(:has(#os-windows:checked)) h3.self { margin-top: 0; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px clamp(28px, 6vw, 110px); align-items: start; }
   .split h2 { margin: 0; }
   .command { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 24px; border-radius: 28px 8px 28px 8px; background: #070b18; color: #fff; }
@@ -142,8 +262,7 @@ const steps = [
   .hash { overflow-wrap: anywhere; color: var(--ink); }
   @media (max-width: 860px) {
     .split, .steps, .know, .open { grid-template-columns: minmax(0, 1fr); }
-    .inner > header.get { grid-template: 'title' auto 'now' auto 'later' auto / minmax(0, 1fr); }
-    .later { justify-self: stretch; max-width: none; }
+    .inner > header.get { grid-template-columns: minmax(0, 1fr); }
     .steps li, .steps li:nth-child(n) { min-height: 210px; margin-top: 0; }
     .steps li::before { font-size: 80px; }
   }

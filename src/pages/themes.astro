@@ -1,14 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
 import { LIMITS, PRESETS } from '../island/themes';
 const sliders = [
   ['cover', 'Tint strength', '%', 'glass'], ['blur', 'Blur', ' px', 'glass'], ['vivid', 'Colour behind', '%', 'glass'],
   ['edge', 'Outline', '%', ''], ['shine', 'Light from above', '%', ''], ['round', 'Corners', ' px', ''],
 ] as const;
+const layouts = [['below', 'Below'], ['short', 'Split, short'], ['long', 'Split, long'], ['both', 'Split, open']];
 ---
 <Base name="Themes" time="dusk" og="themes"
-  title="Themes and glass for your Windows 11 island | Skylight"
-  description="Try Skylight's ten themes live in your browser: plain colours, three kinds of glass or your own picture, with blur, tint, outline and corners to adjust.">
+  title="Themes, glass and the Mac notch | Skylight"
+  description="Try Skylight's ten themes live in your browser: plain colours, three kinds of glass or your own picture. And see it hang from the notch of a Mac.">
   <div class="inner">
     <header>
       <h1>Dress the island</h1>
@@ -34,10 +36,34 @@ const sliders = [
         <p class="fine">Your picture stays in this browser tab. It is not uploaded or kept.</p>
       </form>
     </section>
+    <section class="camera" id="camera">
+      <div class="say">
+        <h2>On a Mac with a notch</h2>
+        <p>Choose the Notch style, and Skylight hangs from the camera. Its bar can sit below, or split: music on the left, AI usage on the right.</p>
+        <fieldset>
+          <legend class="visually-hidden">Notch layout</legend>
+          {layouts.map(([id, name], i) => <label><input type="radio" name="layout" value={id} checked={i === 0} /><span>{name}</span></label>)}
+        </fieldset>
+        <p class="fine">It is black here whatever theme you pick, so it reads as one with the camera.</p>
+      </div>
+      <div class="mac" aria-hidden="true">
+        <div class="menus"><i></i><i></i><i></i><i></i><b></b><i></i><i></i><i></i></div>
+        <div class="hang">
+          <div class="part below"><span class="art"></span><span class="wave">{[9, 15, 7, 12].map((h) => <i style={`--h:${h}`}></i>)}</span><em>46%</em></div>
+          <div class="part short"><span class="art"></span><span class="wave">{[9, 15, 7, 12].map((h) => <i style={`--h:${h}`}></i>)}</span><em>46%</em></div>
+          <div class="part long"><span class="art"></span><span>Open Window</span><em><small>Claude Code</small> 46%</em></div>
+          <div class="part both">
+            <div><span class="art"></span><span><strong>Open Window</strong><small>Skylight</small></span><u></u><span class="keys"><Icon name="next" size={24} /><Icon name="play" size={32} /><Icon name="next" size={24} /></span></div>
+            <div><p><strong>Claude Code</strong><em>46%</em></p><u style="--at:46%"></u><p><strong>Codex</strong><em class="high">72%</em></p><u class="high" style="--at:72%"></u></div>
+          </div>
+        </div>
+        <span class="lens"></span>
+      </div>
+    </section>
     <section class="notes">
       <div><h2>Always readable</h2><p>Everything on the island is white, so no setting can make it too bright. Colours stop where text would get lost.</p></div>
-      <div><h2>Real glass</h2><p>The app blurs what is behind it on your screen, live. To do that without seeing itself, it is left out of screenshots and screen sharing while a glass theme is on.</p></div>
-      <div><h2>Movement</h2><p>It stretches when you pull it and springs back. If you switched animations off in Windows, you can turn them on for the island only.</p></div>
+      <div><h2>Real glass</h2><p>On Windows, the app blurs what is behind it, live. It would see itself in that, so it is left out of screenshots while a glass theme is on. A Mac uses the blur of the system, which the sliders for blur and colour do not change. On Linux, glass is clear.</p></div>
+      <div><h2>Movement</h2><p>It stretches when you pull it and springs back. If you switched animations off in your system, you can turn them on for the island only.</p></div>
     </section>
   </div>
   <script>import '../scenes/studio';</script>
@@ -59,12 +85,59 @@ const sliders = [
   input[type='color'] { width: 64px; height: 38px; padding: 0; border: 2px solid rgb(255 255 255 / 0.6); border-radius: 10px; background: none; cursor: pointer; }
   form .row { margin-top: 26px; }
   form .fine { margin-top: 12px; }
+  .camera { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px clamp(28px, 5vw, 90px); align-items: center; }
+  .camera h2 { font-size: clamp(34px, 4.6vw, 68px); }
+  .camera .say p { margin-top: 20px; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 0; padding: 0; border: 0; }
+  fieldset label { position: relative; display: block; min-height: 0; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: grid; place-items: center; min-height: 48px; padding: 0 20px; border-radius: 24px; background: var(--veil); font-weight: 600; transition: background 0.2s, color 0.2s; }
+  fieldset :checked + span { background: var(--ink); color: var(--paper); }
+  fieldset :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  /* The top of a screen, drawn in units that shrink with it. */
+  .mac { --u: min(1.3px, 100cqw / 480); position: relative; overflow: hidden; height: clamp(250px, 34vw, 430px); border-radius: var(--pane-flip); background: linear-gradient(175deg, #274a8f, #6f7fc0 45%, #f0a58c 85%, #ffc79a); box-shadow: 0 0 0 clamp(6px, 0.8vw, 12px) #05070f; container-type: inline-size; color: #fff; }
+  .mac > * { --u: min(1.3px, 100cqw / 480); }
+  .menus { display: flex; align-items: center; gap: calc(13 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(18 * var(--u)); background: rgb(10 16 44 / 0.3); }
+  .menus i { width: calc(26 * var(--u)); height: calc(5 * var(--u)); border-radius: 9px; background: rgb(255 255 255 / 0.6); }
+  .menus i:first-child { width: calc(11 * var(--u)); height: calc(11 * var(--u)); }
+  .menus b { flex: 1; }
+  .menus b ~ i { width: calc(13 * var(--u)); height: calc(9 * var(--u)); border-radius: 3px; }
+  .hang { position: absolute; top: 0; left: 50%; translate: -50% 0; width: calc(var(--wide) * var(--u)); height: calc(var(--tall) * var(--u)); border-radius: 0 0 calc(var(--round) * var(--u)) calc(var(--round) * var(--u)); background: #000; overflow: hidden; transition: width 0.55s cubic-bezier(0.25, 1.35, 0.4, 1), height 0.55s cubic-bezier(0.25, 1.35, 0.4, 1), border-radius 0.4s; }
+  .lens { position: absolute; top: calc(11 * var(--u)); left: 50%; width: calc(9 * var(--u)); height: calc(9 * var(--u)); translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #35518c, #0b1226 60%); }
+  .camera { --wide: 208; --tall: 69; --round: 18; }
+  .camera:has([value='short']:checked) { --wide: 292; --tall: 32; --round: 11; }
+  .camera:has([value='long']:checked) { --wide: 446; --tall: 32; --round: 11; }
+  .camera:has([value='both']:checked) { --wide: 460; --tall: 176; --round: 30; }
+  .part { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: flex; align-items: center; gap: calc(8 * var(--u)); height: calc(32 * var(--u)); padding: 0 calc(11 * var(--u)); font-size: calc(12.5 * var(--u)); font-weight: 600; line-height: 1.3; white-space: nowrap; opacity: 0; filter: blur(6px); transition: opacity 0.15s, filter 0.15s; }
+  .camera:has([value='below']:checked) .below, .camera:has([value='short']:checked) .short, .camera:has([value='long']:checked) .long, .camera:has([value='both']:checked) .part.both { opacity: 1; filter: none; transition: opacity 0.3s 0.15s, filter 0.3s 0.15s; }
+  .part em { margin-left: auto; font-style: normal; font-weight: 650; }
+  .part small { font-size: inherit; font-weight: 500; color: rgb(255 255 255 / 0.62); }
+  .below { width: calc(208 * var(--u)); height: calc(37 * var(--u)); }
+  .short { width: calc(292 * var(--u)); }
+  .long { width: calc(446 * var(--u)); }
+  .art { flex: none; width: calc(20 * var(--u)); height: calc(20 * var(--u)); border-radius: calc(6 * var(--u)); background: linear-gradient(150deg, #ffcf8f, #e2607c); }
+  .wave { display: flex; align-items: center; gap: calc(2.4 * var(--u)); }
+  .wave i { width: calc(2.4 * var(--u)); height: calc(var(--h) * var(--u)); border-radius: 2px; background: #ffb48a; }
+  .part.both { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: calc(30 * var(--u)); width: calc(460 * var(--u)); height: calc(144 * var(--u)); padding: calc(14 * var(--u)) calc(22 * var(--u)); }
+  .part.both > div { display: grid; grid-template-columns: auto 1fr; gap: calc(10 * var(--u)); align-items: center; }
+  .part.both .art { width: calc(42 * var(--u)); height: calc(42 * var(--u)); border-radius: calc(11 * var(--u)); }
+  .part.both small { display: block; }
+  .part.both p { grid-column: 1 / 3; display: flex; margin: 0; color: #fff; }
+  .part.both u { grid-column: 1 / 3; height: calc(5 * var(--u)); border-radius: 9px; background: linear-gradient(#30d158 0 0) left / var(--at) no-repeat rgb(255 255 255 / 0.18); }
+  .part.both div:first-child u { --at: 38%; background-image: linear-gradient(#fff 0 0); }
+  .part.both u.high { background-image: linear-gradient(#ffa01f 0 0); }
+  .part.both em.high { color: #ffa01f; }
+  .keys { grid-column: 1 / 3; display: flex; align-items: center; justify-content: center; gap: calc(26 * var(--u)); }
+  .keys :global(svg) { width: calc(24 * var(--u)); height: calc(24 * var(--u)); }
+  .keys :global(svg:first-child) { rotate: 180deg; }
+
   .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px clamp(28px, 5vw, 80px); }
   .notes h2 { font-size: 24px; letter-spacing: -0.025em; line-height: 1.2; }
   .notes p { margin-top: 10px; }
   @media (max-width: 860px) {
     .inner { padding-top: 390px; }
-    .studio, .notes { grid-template-columns: 1fr; }
+    .studio, .notes, .camera { grid-template-columns: minmax(0, 1fr); }
     .presets button { height: 78px; padding: 12px 18px; }
     label { grid-template-columns: 7.6em 1fr 3.6em; gap: 10px; font-size: 16px; }
   }

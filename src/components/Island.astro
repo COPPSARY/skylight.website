@@ -10,7 +10,7 @@ const apps = [
 ];
 ---
 <header class="zone" id="island" transition:persist="island">
-  <a class="bubble get" href={path('/download/')} aria-label="Download Skylight for Windows 11" title="Download">
+  <a class="bubble get" href={path('/download/')} aria-label="Download Skylight" title="Download">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5M6 19.2h12"/></svg>
   </a>
   <button class="bubble back" type="button" aria-label="Menu" title="Menu" tabindex="-1">
@@ -46,7 +46,7 @@ const apps = [
           <button type="button" data-go="music" aria-label="Music" title="Music"><Icon name="note" size={22} /></button>
           <button type="button" data-go="ai" aria-label="AI usage" title="AI usage"><Icon name="gauge" size={22} /></button>
           <button type="button" data-go="focus" aria-label="Focus timer" title="Focus timer"><Icon name="timer" size={22} /></button>
-          <button type="button" data-go="memory" aria-label="Memory" title="Memory"><Icon name="mixer" size={22} /></button>
+          <button type="button" data-go="memory" aria-label="Memory" title="Memory"><Icon name="memory" size={22} /></button>
         </div>
       </nav>
 
@@ -74,10 +74,10 @@ const apps = [
           {[['Claude Code', 'Working · website', 'Resets 16:40', 46, 31], ['Codex', 'Updated just now', 'Resets 18:05', 72, 58]].map(([name, what, resets, short, week], i) => (
             <div class="tool">
               <b>{name}</b><span class:list={['what', { busy: i === 0 }]}>{what}</span><small>{resets}</small>
-              {[[short, '5 h'], [week, 'Week']].map(([used, label]) => (
-                <span class:list={['dial', { high: Number(used) >= 70 }]} role="img" aria-label={`${label === 'Week' ? 'Weekly' : '5-hour'} limit ${used}% used`}>
+              {[[short, '5 h used'], [week, 'Week used']].map(([used, label]) => (
+                <span class:list={['dial', { high: Number(used) >= 70 }]} role="img" aria-label={`${label === 'Week used' ? 'Weekly' : '5-hour'} limit ${used}% used`}>
                   <svg class="ring" viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="20" /><circle class="full" cx="23" cy="23" r="20" pathLength="100" style={`--used:${used}`} /></svg>
-                  <em>{used}</em><small>{label}</small>
+                  <em>{used}%</em><small>{label}</small>
                 </span>
               ))}
             </div>

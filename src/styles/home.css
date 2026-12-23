@@ -38,7 +38,7 @@
 
 #term { align-self: center; justify-self: center; width: min(720px, 100%); height: min(290px, 100%); white-space: pre-wrap; }
 
-.chips { align-self: center; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+.chips { align-self: center; display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(8px, 1.2vw, 18px); }
 .chips button { display: grid; align-content: space-between; justify-items: start; height: clamp(120px, 24vh, 210px); padding: clamp(16px, 2vw, 28px); border: 0; border-radius: var(--pane-flip); background: var(--veil); color: var(--ink); font: inherit; font-weight: 620; letter-spacing: -0.015em; text-align: left; cursor: pointer; transition: background 0.25s, color 0.25s, scale 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .chips button:nth-child(even) { border-radius: var(--pane); }
 .chips button:hover { background: var(--ink); color: var(--paper); }
@@ -76,7 +76,6 @@
   .tell p { font-size: 16px; line-height: 1.45; }
   .chips { grid-template-columns: repeat(6, 1fr); }
   .chips button { grid-column: span 2; height: clamp(88px, 15svh, 130px); padding: 12px 14px; font-size: 14px; border-radius: 26px 6px 14px 6px !important; }
-  .chips button:nth-child(n + 4) { grid-column: span 3; }
   .chips svg { width: 26px; height: 26px; }
   .swatches { grid-template-columns: repeat(5, 1fr); }
   .swatches button { font-size: 12px; gap: 4px; }

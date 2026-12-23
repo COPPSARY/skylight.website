@@ -5,7 +5,7 @@ import { ISSUES, path } from '../data/site';
 ---
 <Base name="Guide" time="morning" og="guide"
   title="Guide: gestures, shortcuts and questions | Skylight"
-  description="How to use Skylight on Windows 11: gestures to open, swipe and hide the island, keyboard shortcuts, and answers about lyrics, screenshots and calls.">
+  description="How to use Skylight on Windows, Mac and Linux: gestures to open, swipe and hide the island, keyboard shortcuts, and answers about lyrics and calls.">
   <div class="inner">
     <header>
       <h1>Hover. Swipe. Push&nbsp;it away.</h1>
@@ -23,17 +23,23 @@ import { ISSUES, path } from '../data/site';
       <ul class="keys-list">
         {KEYS.map(([keys, what]) => <li><span class="caps">{keys.map((k) => <kbd data-key={k}>{k}</kbd>)}</span><span>{what}</span></li>)}
       </ul>
-      <p class="fine" style="margin-top:28px">These work on this page too. In the app you can change them under Shortcuts, which also tells you when another app already uses one.</p>
+      <p class="fine" style="margin-top:28px">These work on this page too. On a Mac, press Control and Option instead of Ctrl and Alt. In the app you can change them under Shortcuts, which also tells you when another app already uses one.</p>
     </section>
     <section id="questions">
       <h2>Questions</h2>
       <div class="asked">
         {QUESTIONS.map(([q, a]) => <details name="questions"><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
       </div>
-      <p style="margin-top:36px">Something else? <a href={ISSUES}>Ask on GitHub</a>, or read about <a href={path('/privacy/')}>your data</a>.</p>
+      <p style="margin-top:36px">Something else? <a href={ISSUES}>Ask on GitHub</a>, see <a href={path('/features/#systems')}>what differs between systems</a>, or read about <a href={path('/privacy/')}>your data</a>.</p>
     </section>
   </div>
   <script>
+    import { here } from '../data/system';
+    // On a Mac the same keys have other names.
+    document.addEventListener('astro:page-load', () => {
+      if (here() !== 'mac') return;
+      for (const k of document.querySelectorAll<HTMLElement>('kbd[data-key]')) k.textContent = { Ctrl: 'Control', Alt: 'Option' }[k.dataset.key!] ?? k.textContent;
+    });
     // The keys on the page go down with the ones on the desk.
     const press = (e: KeyboardEvent) => {
       const name = { Control: 'Ctrl', Alt: 'Alt' }[e.key] ?? e.code.replace('Key', '');

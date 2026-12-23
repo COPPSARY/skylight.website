@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { REPO, SIZE, VERSION, path } from '../data/site';
+import { REPO, SIZES, VERSION, path } from '../data/site';
 import { PRESETS } from '../island/themes';
 import '../styles/home.css';
 const words = ['Leave', 'the', 'window', 'open'];
@@ -9,13 +9,14 @@ const alerts = [
   { id: 'charge', icon: 'bolt', name: 'Plug in' },
   { id: 'low', icon: 'bolt', name: 'Low battery' },
   { id: 'buds', icon: 'earbuds', name: 'Earbuds' },
+  { id: 'message', icon: 'bell', name: 'A message' },
   { id: 'saver', icon: 'leaf', name: 'Energy saver' },
   { id: 'build', icon: 'prompt', name: 'Run a build' },
 ] as const;
 ---
 <Base name="Home" time="morning" og="home"
-  title="Skylight: a live island for Windows 11"
-  description="A free, native island for the top of Windows 11. Music with synced lyrics, Claude Code and Codex limits, alerts and a focus timer, in about 5 MB of memory at rest.">
+  title="Skylight: a live island for Windows, Mac and Linux"
+  description="A free, open source island for the top of your screen. Music with synced lyrics, Claude Code and Codex limits, alerts and a focus timer, on Windows, Mac and Linux.">
 
   <div class="panes" aria-hidden="true"><i></i><i></i></div>
   <script is:inline>
@@ -29,11 +30,11 @@ const alerts = [
   </script>
 
   <section class="hero" data-time="0">
-    <h1><span class="name">Skylight</span> <span class="what">A live island for Windows&nbsp;11</span></h1>
+    <h1><span class="name">Skylight</span> <span class="what">A live island for Windows, Mac and&nbsp;Linux</span></h1>
     <div class="start">
-      <p>Your music, your AI tools and the small news of your PC, in one bar at the top of the screen. The menu up there is a working copy. Try it.</p>
+      <p>Your music, your AI tools and the small news of your computer, in one bar at the top of the screen. The menu up there is a working copy. Try it.</p>
       <div class="row">
-        <a class="button" href={path('/download/')}>Download for Windows</a>
+        <a class="button" href={path('/download/')}>Download Skylight</a>
         <a class="button quiet" href={path('/features/')}>See what it does</a>
       </div>
     </div>
@@ -71,7 +72,7 @@ const alerts = [
       </div>
       <h2>Small news, quickly told.</h2>
       <div class="tell">
-        <p>A short alert when you plug in, run low, or connect a Bluetooth device. Then it is gone again. Press one to see it.</p>
+        <p>A short alert when you plug in, run low, or connect a Bluetooth device. A chat message shows who wrote, never what. Then it is gone again. Press one to see it.</p>
         <p id="power" hidden>Reading this on a laptop? Plug it in or pull the plug now. This page notices.</p>
       </div>
     </div>
@@ -97,6 +98,7 @@ const alerts = [
       <h2>Let the evening through.</h2>
       <div class="tell">
         <p>Three kinds of glass, plain colours, or your own picture. Float it, or join it to the edge of the screen as a notch. What you pick here stays with you on this site.</p>
+        <p>On a Mac with a notch, it <a href={path('/themes/#camera')}>hangs from the camera</a>.</p>
         <div class="row">
           <button class="button" type="button" id="notch" aria-pressed="false">Make it a notch</button>
           <a class="button quiet" href={path('/themes/')}>Open the theme studio</a>
@@ -110,9 +112,9 @@ const alerts = [
     <div class="stage">
       <h2>Fifteen stars out of eight thousand.</h2>
       <div class="tell">
-        <p>Each dot is one megabyte. Together they are a PC with 8 GB of memory. The bright ones are Skylight while you use it: about 10 to 20 MB. At rest it needs about 5, so only five stay lit.</p>
-        <p>It is written in Rust for Windows itself, with no browser inside. The download is {SIZE}, and it needs no administrator rights.</p>
-        <p><a href={path('/download/#source')}>Read the source code</a>, starting with what goes online.</p>
+        <p>Each dot is one megabyte. Together they are a computer with 8 GB of memory. The bright ones are Skylight while you use it: about 10 to 20 MB. On Windows it needs about 5 at rest, so only five stay lit.</p>
+        <p>It is a native program written in Rust, with no browser inside. The download is about {SIZES}.</p>
+        <p>It is open source. <a href={path('/download/#source')}>Read the code</a>, starting with what goes online.</p>
       </div>
     </div>
   </section>
@@ -120,12 +122,12 @@ const alerts = [
   <section class="last" data-time="1">
     <h2>Open the window.</h2>
     <div class="start">
-      <p>Open the setup, and the island is there a moment later. It comes back each time you sign in, if you like.</p>
+      <p>Install it, and the island is there a moment later. It comes back each time you sign in, if you like.</p>
       <div class="row">
         <a class="button" href={path('/download/')}>Download Skylight {VERSION}</a>
         <a class="button quiet" href={REPO}>View the source code</a>
       </div>
-      <p class="fine">Windows 11, {SIZE}, free. Windows may warn you, because the programs are not signed. <a href={path('/download/#warning')}>What that means</a>. Ubuntu Linux is coming soon.</p>
+      <p class="fine">Free and open source, for <a href={path('/download/#windows')}>Windows 11</a>, <a href={path('/download/#mac')}>macOS 13 or later</a> and <a href={path('/download/#linux')}>Ubuntu 22.04 or newer</a>. Your system may warn you, because the programs are not signed.</p>
     </div>
   </section>
   <script>import '../scenes/home';</script>

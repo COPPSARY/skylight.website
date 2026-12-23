@@ -17,6 +17,8 @@ export interface Notice {
   level?: number;
   /** Only stretches the pill, like the charger. */
   slim?: boolean;
+  /** From a person: a letter for their photo, in place of the icon. */
+  photo?: string;
 }
 
 /** Times from app.rs, in milliseconds. */
@@ -72,7 +74,11 @@ function size(view: View): [number, number] {
     case 'focus': return [w, 92];
     case 'memory': return [w, 146];
     case 'run': return [w, 84];
-    case 'status': return $('[data-card=status]').classList.contains('slim') ? [Math.min(300, w), 41] : [Math.min(360, w), 78];
+    case 'status': {
+      const { classList } = $('[data-card=status]');
+      if (classList.contains('person')) return [w, 84];
+      return classList.contains('slim') ? [Math.min(300, w), 41] : [Math.min(360, w), 78];
+    }
   }
 }
 
@@ -212,9 +218,11 @@ export function notify(n: Notice) {
   if (!state.notify('status')) return;
   const card = $('[data-card=status]');
   card.classList.toggle('slim', !!n.slim);
+  card.classList.toggle('person', !!n.photo);
   card.style.setProperty('--hue', n.hue);
-  card.style.setProperty('--wide', `${Math.min(n.slim ? 300 : 360, widest())}px`);
-  $('.sign', card).innerHTML = svg(n.icon, n.slim ? 19 : 25);
+  card.style.setProperty('--wide', `${n.photo ? widest() : Math.min(n.slim ? 300 : 360, widest())}px`);
+  if (n.photo) $('.sign', card).textContent = n.photo;
+  else $('.sign', card).innerHTML = svg(n.icon, n.slim ? 19 : 25);
   $('.say b', card).textContent = n.title;
   $('.say small', card).textContent = n.note ?? '';
   const level = $('.level', card);
@@ -703,14 +711,14 @@ function startKeys() {
 
 /* The site */
 
-/** What the site tells the island: downloads, copied text, and this PC. */
+/** What the site tells the island: downloads, copied text, and this computer. */
 function startSite() {
   document.addEventListener('click', (e) => {
     const on = (e.target as HTMLElement).closest<HTMLElement>('[data-download], [data-copy]');
     if (!on) return;
     if (on.matches('[data-download]')) {
       state.user = null;
-      notify({ title: 'Downloading Skylight', note: 'Next: open SkylightSetup', icon: 'bolt', hue: 'var(--blue)' });
+      notify({ title: 'Downloading Skylight', note: `Next: ${on.dataset.download}`, icon: 'bolt', hue: 'var(--blue)' });
       return;
     }
     navigator.clipboard?.writeText(on.dataset.copy!).then(

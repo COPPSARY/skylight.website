@@ -1,4 +1,8 @@
 import * as island from '../island/island';
+import { here } from '../data/system';
+
+/** In the app's own words for each system. */
+const SAVING = { windows: 'On. Windows is saving battery', mac: 'On. Your Mac is saving battery', linux: 'On. Saving battery' };
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -16,7 +20,8 @@ export const ALERTS: Record<string, () => void> = {
   charge: () => island.notify({ title: 'Charging', icon: 'bolt', hue: 'var(--green)', level: 64, slim: true }),
   low: () => island.notify({ title: 'Low battery', note: '12% left. Plug in soon', icon: 'bolt', hue: 'var(--red)', level: 12 }),
   buds: () => island.notify({ title: 'My earbuds', note: 'Connected', icon: 'earbuds', hue: 'var(--blue)', level: 80 }),
-  saver: () => island.notify({ title: 'Energy saver', note: 'On. Windows is saving battery', icon: 'leaf', hue: '#ffd60a' }),
+  message: () => island.notify({ title: 'Anna', note: 'Sent a message', icon: 'bell', hue: '#fff', photo: 'A' }),
+  saver: () => island.notify({ title: 'Energy saver', note: SAVING[here()], icon: 'leaf', hue: '#ffd60a' }),
 };
 
 export function startAlerts(stop: AbortSignal) {

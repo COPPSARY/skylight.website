@@ -6,14 +6,14 @@ import { chromium } from 'playwright';
 const base = 'http://localhost:4321/skylight.website';
 const logo = readFileSync('public/logo.svg', 'utf8');
 const pages = {
-  home: ['/', 'Skylight', 'A live island for Windows 11', 'focus'],
-  features: ['/features/', 'All in one<br>small bar', 'Skylight for Windows 11', 'music'],
-  ai: ['/ai/', 'Know<br>your limits', 'Claude Code and Codex on Windows 11', 'ai'],
-  themes: ['/themes/', 'Dress<br>the island', 'Skylight for Windows 11', 'music'],
-  guide: ['/guide/', 'Hover. Swipe.<br>Push it away.', 'Skylight for Windows 11', 'focus'],
-  download: ['/download/', 'Open<br>the window', 'Skylight for Windows 11', 'menu'],
-  privacy: ['/privacy/', 'What stays,<br>what leaves', 'Skylight for Windows 11', 'memory'],
-  changelog: ['/changelog/', 'What changed,<br>and when', 'Skylight for Windows 11', 'focus'],
+  home: ['/', 'Skylight', 'A live island for Windows, Mac and Linux', 'focus'],
+  features: ['/features/', 'All in one<br>small bar', 'Skylight for Windows, Mac and Linux', 'music'],
+  ai: ['/ai/', 'Know<br>your limits', 'Claude Code, Codex and Antigravity', 'ai'],
+  themes: ['/themes/', 'Dress<br>the island', 'Skylight for Windows, Mac and Linux', 'music'],
+  guide: ['/guide/', 'Hover. Swipe.<br>Push it away.', 'Skylight for Windows, Mac and Linux', 'focus'],
+  download: ['/download/', 'Open<br>the window', 'Skylight for Windows, Mac and Linux', 'menu'],
+  privacy: ['/privacy/', 'What stays,<br>what leaves', 'Skylight for Windows, Mac and Linux', 'memory'],
+  changelog: ['/changelog/', 'What changed,<br>and when', 'Skylight for Windows, Mac and Linux', 'focus'],
 };
 const browser = await chromium.launch({ channel: 'chrome' });
 await Promise.all(Object.entries(pages).map(async ([name, [path, title, under, card]]) => {

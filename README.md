@@ -1,6 +1,6 @@
 # Skylight website
 
-The website of [Skylight](https://github.com/COPPSARY/skylight), a live island for Windows 11.
+The website of [Skylight](https://github.com/COPPSARY/skylight), a live island for Windows, Mac and Linux.
 Its menu is a working copy of the island.
 
 Address: https://coppsary.github.io/skylight.website/
@@ -55,8 +55,14 @@ repository. So hand in the sitemap yourself:
 2. Verify it.
 3. Under Sitemaps, submit `sitemap-index.xml`.
 
-The newest release has to contain `SkylightSetup.exe`, since the download page is about that file.
-Without it the publish workflow stops, and the site stays as it was.
+### What the newest release needs
+
+The publish workflow stops, and the site stays as it was, unless the newest release of the app
+
+- contains `SkylightSetup.exe`, `skylight-macos.dmg` and `skylight-linux-x86_64.tar.gz`
+- still has the source files the site links to, listed in `src/data/source-files.json`. If one moved, correct it there.
+
+The download page says that GitHub built the files only if GitHub's own account uploaded them all.
 
 ## Scripts
 
@@ -73,5 +79,5 @@ Without it the publish workflow stops, and the site stays as it was.
 
 ## Not affiliated
 
-Skylight is made by COPPSARY and is not affiliated with Anthropic, OpenAI, Google, Discord, Microsoft or Canonical.
+Skylight is made by COPPSARY and is not affiliated with Anthropic, OpenAI, Google, Discord, Telegram, Microsoft, Apple or Canonical.
 The font is Inter, under the SIL Open Font License (`public/fonts/inter-license.txt`).

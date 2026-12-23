@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { GROUPS } from '../data/features';
+import { DIFFERS, GROUPS } from '../data/features';
+import { path } from '../data/site';
+const systems = ['Windows', 'macOS', 'Linux'];
 ---
 <Base name="Features" time="noon" og="features"
-  title="Music, lyrics, alerts and calls on Windows 11 | Skylight"
-  description="Everything Skylight shows at the top of Windows 11: a live waveform, synced lyrics, battery and Bluetooth alerts, calls, a focus timer, memory and AI limits.">
+  title="Music, lyrics, alerts and calls in one small bar | Skylight"
+  description="Everything Skylight shows at the top of your screen on Windows, Mac and Linux: synced lyrics, battery alerts, calls, a focus timer, memory and AI limits.">
   <div class="inner">
     <header>
       <h1>All in one small bar</h1>
@@ -25,10 +27,20 @@ import { GROUPS } from '../data/features';
         </ul>
       </section>
     ))}
+    <section id="systems">
+      <h2>One island, three systems</h2>
+      <p class="lead">It is built from the same code and looks the same everywhere. Each system allows a little more or less.</p>
+      <table class="compare">
+        <thead><tr><td></td>{systems.map((s) => <th scope="col">{s}</th>)}</tr></thead>
+        <tbody>{DIFFERS.map(([what, ...each]) => <tr><th scope="row">{what}</th>{each.map((e, i) => <td data-of={systems[i]}>{e}</td>)}</tr>)}</tbody>
+      </table>
+      <p style="margin-top:36px"><a class="button" href={path('/download/')}>Get it for yours</a></p>
+    </section>
   </div>
   <script>import '../scenes/show';</script>
 </Base>
 <style>
+  .lead { max-width: 34em; margin-bottom: 40px; font-size: clamp(18px, 1.7vw, 23px); }
   .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px clamp(28px, 6vw, 110px); }
   .about { position: sticky; top: 120px; align-self: start; }
   .about h2 { font-size: clamp(44px, 6.4vw, 100px); }

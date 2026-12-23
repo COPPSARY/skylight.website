@@ -43,6 +43,6 @@ document.addEventListener('astro:page-load', () => {
   const seen = new IntersectionObserver(([e]) => {
     island.scene(e.boundingClientRect.top > innerHeight * 0.5 ? 'music' : null);
   }, { rootMargin: '0px 0px -50% 0px' });
-  setTimeout(() => { if (!ends.signal.aborted) seen.observe(document.querySelector('.notes')!); }, 500);
+  setTimeout(() => { if (!ends.signal.aborted) seen.observe(document.querySelector('.camera')!); }, 500);
   ends.signal.addEventListener('abort', () => seen.disconnect());
 });

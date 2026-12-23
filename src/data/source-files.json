@@ -1,0 +1,10 @@
+{
+  "web": "crates/skylight/src/sources/web.rs",
+  "connect": "crates/skylight/src/connect.rs",
+  "glass": "crates/skylight/src/windows/sources/behind.rs",
+  "windows": "packaging/windows/setup.iss",
+  "mac": "packaging/macos/package.sh",
+  "linux": "packaging/linux/install.sh",
+  "builds": ".github/workflows/downloads.yml",
+  "license": "LICENSE"
+}

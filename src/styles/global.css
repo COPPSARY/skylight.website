@@ -77,6 +77,22 @@ code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }
 .prose ul, .prose ol { padding-left: 1.2em; color: var(--soft); }
 .prose li + li { margin-top: 0.4em; }
 
+/* What works where: a table, and on phones one small list for each row, so
+   nothing is out of sight. */
+.compare { width: 100%; border-collapse: collapse; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.35; }
+.compare :is(th, td) { width: 25%; padding: 18px 24px 18px 0; text-align: left; vertical-align: top; }
+.compare thead th { font-size: clamp(18px, 1.9vw, 27px); font-weight: 640; letter-spacing: -0.02em; }
+.compare tbody tr { border-top: 1px solid var(--line); }
+.compare td { color: var(--soft); }
+@media (max-width: 860px) {
+  .compare thead { display: none; }
+  .compare, .compare :is(tbody, tr, th, td) { display: block; width: auto; }
+  .compare tbody tr { padding: 18px 0; }
+  .compare tbody th { padding: 0 0 8px; font-size: 21px; }
+  .compare td { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; padding: 4px 0; }
+  .compare td::before { content: attr(data-of); color: var(--ink); }
+}
+
 /* A terminal in one pane of the logo. */
 .terminal {
   margin: 0; padding: clamp(24px, 3vw, 40px) clamp(22px, 3vw, 44px);

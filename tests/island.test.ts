@@ -1,3 +1,4 @@
+import { guess } from '../src/data/system.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -121,6 +122,15 @@ test('broken or bright themes are repaired', () => {
   assert.equal(tidy({ ...preset(1), blur: 900, cover: 0 }).blur, 60);
   assert.deepEqual(unhex(hex([54, 16, 12])), [54, 16, 12]);
   assert.equal(unhex('nothex'), null);
+});
+
+test('visitors get the download for their system', () => {
+  assert.equal(guess('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'windows');
+  assert.equal(guess('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'mac');
+  assert.equal(guess('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), 'windows', 'an iPad');
+  assert.equal(guess('Mozilla/5.0 (X11; Ubuntu; Linux x86_64)'), 'linux');
+  assert.equal(guess('Mozilla/5.0 (Linux; Android 16; Pixel 9)'), 'windows');
+  assert.equal(guess(''), 'windows');
 });
 
 test('the site never uses the name Apple owns', () => {

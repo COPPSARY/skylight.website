@@ -195,22 +195,68 @@ test('download buttons lead to the page, and only its own button takes the file'
   await t.waitForURL('**/download/');
   for (const p of PAGES) {
     await t.goto(base + p);
-    assert.equal(await t.locator('a[href$="SkylightSetup.exe"], a[href$=".zip"]').count(), p === '/download/' ? 1 : 0, p);
+    assert.equal(await t.locator('a:is([href$=".exe"], [href$=".zip"], [href$=".dmg"], [href$=".gz"])').count(), p === '/download/' ? 3 : 0, p);
+    assert.ok(p !== '/download/' || await t.locator('[data-download]:visible').count() === 1, 'one system at a time');
   }
   await t.goto(base + '/download/');
   await t.waitForSelector('#island.ready', { state: 'attached' });
   await t.route('https://github.com/**', (r) => r.fulfill({ headers: { 'content-disposition': 'attachment; filename=SkylightSetup.exe' }, body: 'x' }));
   const file = t.waitForEvent('download');
-  await t.click('[data-download]');
+  await t.click('[data-download]:visible');
   assert.equal((await file).suggestedFilename(), 'SkylightSetup.exe');
   await until(t, 'status');
   assert.match(await t.textContent('[data-card=status]'), /Downloading/);
 });
-test('the setup can be downloaded from GitHub', async (t) => {
+test('every download and every source file is on GitHub', async (t) => {
   await t.goto(base + '/download/');
-  const to = await t.getAttribute('[data-download]', 'href');
-  const answer = await fetch(to, { method: 'HEAD' });
-  assert.equal(answer.status, 200, `${to} is not there. Has this version been released?`);
+  const all = await t.evaluate(() => [...document.querySelectorAll('[data-download], a[href*="/blob/"]')].map((a) => a.href));
+  assert.ok(all.length >= 11);
+  await Promise.all(all.map(async (to) => assert.equal((await fetch(to, { method: 'HEAD' })).status, 200, `${to} is not there`)));
+});
+const shows = (t) => t.evaluate(() => [document.querySelector('.pick :checked').value, [...document.querySelectorAll('[data-download]')].filter((a) => a.checkVisibility()).map((a) => a.href.split('/').pop()).join()]);
+for (const [name, userAgent, want] of [
+  ['Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36', ['windows', 'SkylightSetup.exe']],
+  ['a Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', ['mac', 'skylight-macos.dmg']],
+  ['Linux', 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', ['linux', 'skylight-linux-x86_64.tar.gz']],
+]) {
+  test(`${name} gets its own download, and the others are a click away`, async (t) => {
+    await t.goto(base + '/download/');
+    await t.waitForSelector('#island.ready', { state: 'attached' });
+    assert.deepEqual(await shows(t), want);
+    for (const other of ['linux', 'windows', 'mac']) {
+      await t.click(`.pick label:has([value=${other}])`);
+      assert.equal((await shows(t))[0], other);
+      assert.equal(await t.locator('.steps:visible').count(), 1);
+      assert.equal(await t.locator('#check .hash:visible').count(), 1);
+    }
+    await t.goto(base + '/');
+    await t.waitForSelector('#island.ready', { state: 'attached' });
+    await t.click('.last a[href$="#mac"]');
+    await t.waitForURL('**/download/#mac');
+    await t.waitForFunction(() => document.querySelector('.pick :checked')?.value === 'mac');
+    await t.waitForTimeout(600);
+    assert.equal(await t.evaluate(() => scrollY), 0, 'starts at the top');
+  }, { userAgent });
+}
+test('a chat message shows who wrote', async (t) => {
+  await t.goto(base + '/features/');
+  await t.click('[data-show=message]');
+  await until(t, 'status');
+  assert.match(await t.textContent('[data-card=status].person'), /Anna\s*Sent a message/);
+  await t.click('[data-show=charge]');
+  await t.waitForSelector('[data-card=status].slim:not(.person)', { state: 'attached' });
+});
+test('the Mac notch changes its layout', async (t) => {
+  await t.goto(base + '/themes/');
+  const wide = () => t.evaluate(() => document.querySelector('.hang').offsetWidth);
+  await t.locator('#camera').scrollIntoViewIfNeeded();
+  const first = await wide();
+  for (const [layout, times] of [['short', 1.3], ['long', 1.8], ['both', 1.8]]) {
+    await t.click(`fieldset label:has([value=${layout}])`);
+    await t.waitForTimeout(900);
+    assert.ok(await wide() > first * times, layout);
+    assert.deepEqual(await t.evaluate((q) => { const s = getComputedStyle(document.querySelector(q)); return [s.opacity, s.visibility]; }, `.part.${layout}`), ['1', 'visible'], layout);
+  }
 });
 test('the first visit opens, and then nothing covers the page', async (t) => {
   await t.goto(base + '/');
@@ -267,7 +313,7 @@ test('a reply goes on in the terminal', async (t) => {
 });
 test('copying says so', async (t) => {
   await t.goto(base + '/download/');
-  await t.click('[data-copy]');
+  await t.click('#check [data-copy]:visible');
   await until(t, 'status');
   assert.match(await t.textContent('[data-card=status]'), /Copied/);
   assert.match(await t.evaluate(() => navigator.clipboard.readText()), /Get-FileHash/);
@@ -278,6 +324,9 @@ test('everything is there without scripts', async (t) => {
   assert.ok(await t.isVisible('h1'));
   await t.click('#menu a:has-text("Guide")');
   assert.ok(t.url().endsWith('/guide/'));
+  await t.goto(base + '/download/');
+  await t.click('.pick label:has([value=linux])');
+  assert.ok(await t.isVisible('[data-download][href$=".tar.gz"]'), 'other systems can be picked');
 }, { javaScriptEnabled: false });
 test('calm visitors get a calm page', async (t) => {
   await t.goto(base + '/');

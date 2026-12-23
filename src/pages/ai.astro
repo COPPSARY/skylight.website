@@ -6,12 +6,12 @@ const can = [
   ['Usage limits', 'Yes', 'Yes', 'No'],
   ['Questions', 'Yes', 'Yes', 'Yes'],
   ['Permission', 'Yes', 'Yes', 'Commands, if you turn it on'],
-  ['Replies', 'For an hour', 'While it is open', 'For 20 seconds, longer once you start one'],
+  ['Replies', 'For an hour', 'While it is open', 'For 20 seconds, longer once you open the reply'],
 ];
 ---
 <Base name="AI" time="night" og="ai"
-  title="Claude Code, Codex and Antigravity on Windows 11 | Skylight"
-  description="See your Claude Code and Codex usage limits at the top of Windows 11. Answer questions and write replies, for Antigravity too.">
+  title="Claude Code, Codex and Antigravity on one bar | Skylight"
+  description="See your Claude Code and Codex usage limits at the top of your screen, on Windows, Mac and Linux. Answer questions and write replies, for Antigravity too.">
   <div class="inner">
     <header>
       <h1>Know your limits</h1>
@@ -27,8 +27,8 @@ const can = [
     <section class="split">
       <h2>Usage, before it runs out</h2>
       <div class="prose">
-        <p>The bar shows how much of the 5-hour limit each tool has used. Open it for the weekly limit, when each one resets, and a list of your sessions.</p>
-        <p>The rings are green at first, orange from 70% and red from 90%.</p>
+        <p>The bar shows how much of the 5-hour limit each tool has used, in percent. Open it for the weekly limit, when each one resets, and a list of your sessions.</p>
+        <p>The numbers turn orange from 70% and red from 90%. If you prefer small circles in the bar, turn off "Show usage as numbers".</p>
       </div>
     </section>
 
@@ -44,7 +44,7 @@ const can = [
       <h2>Replies come to you</h2>
       <div class="prose">
         <p>When a session finishes, a preview of its reply appears. Hover to read all of it, or click to go to the terminal it came from.</p>
-        <p>Replies go from the tool to the island on your PC only. They are kept in memory and never saved. You can turn reply text off.</p>
+        <p>Replies go from the tool to the island on your computer only. They are kept in memory and never saved. You can turn reply text off.</p>
       </div>
     </section>
 
@@ -63,16 +63,16 @@ const can = [
       <div class="prose">
         <p><strong>Questions:</strong> when a tool gives you choices, they appear as buttons. Click one, tick several where that is allowed, or write something else.</p>
         <p><strong>Plans:</strong> read the whole plan and start it, or keep planning.</p>
-        <p>Answering is new in this version. If something looks odd, please <a href={ISSUES}>tell us</a>.</p>
+        <p>Answering is still new. If something looks odd, please <a href={ISSUES}>tell us</a>.</p>
       </div>
     </section>
 
     <section id="tools">
       <h2>What works with which</h2>
       <div>
-        <table>
+        <table class="compare">
           <thead><tr><td></td>{tools.map((t) => <th scope="col">{t}</th>)}</tr></thead>
-          <tbody>{can.map(([what, ...each]) => <tr><th scope="row">{what}</th>{each.map((e, i) => <td data-tool={tools[i]}>{e}</td>)}</tr>)}</tbody>
+          <tbody>{can.map(([what, ...each]) => <tr><th scope="row">{what}</th>{each.map((e, i) => <td data-of={tools[i]}>{e}</td>)}</tr>)}</tbody>
         </table>
       </div>
     </section>
@@ -80,12 +80,13 @@ const can = [
     <section id="sky-command">
       <h2>Any command, three letters more</h2>
       <div class="try">
-        <pre class="terminal" tabindex="0" aria-label="Example of the sky command"><span class="dim">PS D:\skylight&gt;</span> <span class="you">sky cargo test</span>
+        <pre class="terminal" tabindex="0" aria-label="Example of the sky command"><span class="dim">~/skylight $</span> <span class="you">sky cargo test</span>
 running 48 tests
 <span class="good">test result: ok. 48 passed; 0 failed</span></pre>
         <div class="prose">
           <p>Put <code>sky</code> in front of a build or a test. It runs as usual, with the same output and exit code, and the island shows when it passes or fails.</p>
           <p>Only the program and one plain word after it are shown, since the rest can hold secrets.</p>
+          <p>The setup for Windows can add <code>sky</code> to your terminals, and the installer for Linux does. On a Mac, add <code>Skylight.app/Contents/MacOS</code> to your <code>PATH</code>.</p>
           <div class="row">
             <button class="button" type="button" data-show="build">Run one that passes</button>
             <button class="button quiet" type="button" data-show="fail">Run one that fails</button>
@@ -94,12 +95,12 @@ running 48 tests
       </div>
     </section>
 
-    <section class="split">
+    <section class="split" id="connect">
       <h2>How it connects</h2>
       <div class="prose">
         <p>Skylight connects by itself when it opens. It adds a few entries to the tool's own settings, after saving a copy of the file.</p>
         <p><strong>Claude Code:</strong> usage appears after your next message in a terminal.</p>
-        <p><strong>Codex:</strong> usage and finished replies come from the logs it keeps on your PC. To answer it on the island, type <code>/hooks</code> in it once and trust Skylight.</p>
+        <p><strong>Codex:</strong> usage and finished replies come from the logs it keeps on your computer. To answer it on the island, type <code>/hooks</code> in it once and trust Skylight.</p>
         <p><strong>Antigravity:</strong> it does not say when it needs permission. If you turn on "Approve commands here", the island asks before every command, even those it would run by itself. This is off at first.</p>
         <p>To disconnect a tool, right-click the island, open "AI tools" and turn it off. That removes the entries, and it stays off.</p>
       </div>
@@ -108,23 +109,11 @@ running 48 tests
   <script>import '../scenes/show';</script>
 </Base>
 <style>
-  table { width: 100%; border-collapse: collapse; font-size: clamp(16px, 1.5vw, 21px); line-height: 1.35; }
-  th, td { width: 25%; padding: 18px 24px 18px 0; text-align: left; vertical-align: top; }
-  thead th { font-size: clamp(18px, 1.9vw, 27px); font-weight: 640; letter-spacing: -0.02em; }
-  tbody tr { border-top: 1px solid var(--line); }
-  td { color: var(--soft); }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 6vw, 110px); align-items: start; }
   .split h2 { margin: 0; }
   .split .prose { padding-top: 0.6em; }
   .try { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px clamp(28px, 5vw, 80px); align-items: center; }
   .try .terminal { padding-block: 56px; font-size: clamp(13px, 1.25vw, 18px); }
   @media (max-width: 860px) { .split, .try { grid-template-columns: minmax(0, 1fr); } .try .terminal { padding-block: 34px; }
-    /* Each row becomes a small list, so no tool is out of sight. */
-    thead { display: none; }
-    table, tbody, tr, th, td { display: block; width: auto; }
-    tbody tr { padding: 18px 0; }
-    tbody th { padding: 0 0 8px; font-size: 21px; }
-    td { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 12px; padding: 4px 0; }
-    td::before { content: attr(data-tool); color: var(--ink); }
   }
 </style>

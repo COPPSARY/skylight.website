@@ -1,4 +1,4 @@
-/** 8,192 dots, one for each megabyte of an 8 GB PC, and 15 that are Skylight. At rest it
+/** 8,192 dots, one for each megabyte of a computer with 8 GB, and 15 that are Skylight. At rest it
  *  needs about 5, so the others go out at the end. */
 const ALL = 8192;
 const OURS = 15;
