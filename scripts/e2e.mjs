@@ -212,6 +212,14 @@ test('the setup can be downloaded from GitHub', async (t) => {
   const answer = await fetch(to, { method: 'HEAD' });
   assert.equal(answer.status, 200, `${to} is not there. Has this version been released?`);
 });
+test('the first visit opens, and then nothing covers the page', async (t) => {
+  await t.goto(base + '/');
+  assert.equal(await t.locator('.panes.open').count(), 1);
+  assert.equal(await t.evaluate(() => document.querySelector('.panes i').getAnimations().length), 1, 'the opening moves');
+  await t.waitForTimeout(1600);
+  const over = await t.evaluate(() => [...document.querySelectorAll('.panes i')].map((i) => i.getBoundingClientRect()).filter((r) => r.bottom > 0 && r.top < innerHeight).length);
+  assert.equal(over, 0, 'panels still cover the page');
+}, { fresh: true });
 test('a question is answered with a click', async (t) => {
   await t.goto(base + '/ai/');
   await t.waitForSelector('#island.ready', { state: 'attached' });
@@ -326,7 +334,7 @@ const jobs = [...tests];
 async function work() {
   for (let job; (job = jobs.shift()); ) {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...job.options });
-    if (job.options.javaScriptEnabled !== false) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
+    if (job.options.javaScriptEnabled !== false && !job.options.fresh) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
     const tab = await context.newPage();
     const errors = [];
     tab.on('pageerror', (e) => errors.push(e.message));

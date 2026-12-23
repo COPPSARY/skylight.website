@@ -1,10 +1,14 @@
 .panes { display: none; }
 .panes.open { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
-.panes i { position: absolute; left: -4vw; right: -4vw; height: 51vh; background: #fff; animation: 1s 0.12s cubic-bezier(0.7, 0, 0.15, 1) forwards; }
-.panes i:first-child { top: 0; border-radius: 0 0 24vmin 0; animation-name: pane-up; }
-.panes i:last-child { bottom: 0; border-radius: 24vmin 0 0 0; animation-name: pane-down; }
-@keyframes pane-up { to { transform: translate(-6vw, -104%); visibility: hidden; } }
-@keyframes pane-down { to { transform: translate(6vw, 104%); visibility: hidden; } }
+.panes i { position: absolute; left: -4vw; right: -4vw; height: 51vh; background: #cbe6ff; }
+/* They rest outside the page and only start over it. So if the movement never
+   runs, nothing is covered. Each part has its own line, since the build turns
+   a short `animation` without a name into none. */
+.panes i { animation-duration: 0.85s; animation-delay: 0.05s; animation-timing-function: cubic-bezier(0.7, 0, 0.15, 1); animation-fill-mode: backwards; }
+.panes i:first-child { top: 0; border-radius: 0 0 24vmin 0; transform: translate(-6vw, -104%); animation-name: pane-up; }
+.panes i:last-child { bottom: 0; border-radius: 24vmin 0 0 0; transform: translate(6vw, 104%); animation-name: pane-down; }
+@keyframes pane-up { from { transform: none; } }
+@keyframes pane-down { from { transform: none; } }
 
 .hero, .last { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 140px var(--side) clamp(36px, 6vh, 72px); }
 .hero h1 .name { display: block; font-size: clamp(76px, min(26.6vw, 58svh), 640px); line-height: 0.8; letter-spacing: -0.07em; font-weight: 660; margin-left: -0.055em; white-space: nowrap; padding-bottom: 0.1em; }
