@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { GROUPS } from '../data/features';
+---
+<Base name="Features" time="noon" og="features"
+  title="Music, lyrics, alerts and calls on Windows 11 | Skylight"
+  description="Everything Skylight shows at the top of Windows 11: a live waveform, synced lyrics, battery and Bluetooth alerts, calls, a focus timer, memory and AI limits.">
+  <div class="inner">
+    <header>
+      <h1>All in one small bar</h1>
+      <p>Press a button on this page and the island above plays it for you, as the app would. Names and numbers in it are examples.</p>
+    </header>
+    {GROUPS.map((g) => (
+      <section class="group" id={g.id}>
+        <div class="about"><h2>{g.name}</h2><p>{g.intro}</p></div>
+        <ul>
+          {g.list.map((f) => (
+            <li>
+              <Icon name={f.icon} size={34} />
+              <div><h3>{f.name}</h3><p>{f.text}</p></div>
+              {f.show && <button class="button quiet" type="button" data-show={f.show}>Show me<span class="visually-hidden">: {f.name}</span></button>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+  <script>import '../scenes/show';</script>
+</Base>
+<style>
+  .group { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px clamp(28px, 6vw, 110px); }
+  .about { position: sticky; top: 120px; align-self: start; }
+  .about h2 { font-size: clamp(44px, 6.4vw, 100px); }
+  .about p { margin-top: 18px; max-width: 20em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 34px 1fr auto; gap: 4px 26px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line); }
+  li p { margin-top: 6px; max-width: 32em; }
+  li .button { min-height: 44px; padding: 0 20px; font-size: 16px; }
+  @media (max-width: 860px) {
+    .group { grid-template-columns: 1fr; }
+    .about { position: static; }
+    li { grid-template-columns: 34px 1fr; gap: 12px 18px; }
+    li .button { grid-column: 2; justify-self: start; }
+  }
+</style>

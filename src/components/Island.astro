@@ -1,0 +1,121 @@
+---
+import Icon from './Icon.astro';
+import { PAGES, path } from '../data/site';
+const bars = [0, 1, 2, 3, 4, 5];
+const apps = [
+  { name: 'Browser', size: '1.9 GB', part: 100 },
+  { name: 'Code editor', size: '1.2 GB', part: 63 },
+  { name: 'Chat', size: '612 MB', part: 31 },
+  { name: 'Music', size: '340 MB', part: 17 },
+];
+---
+<header class="zone" id="island" transition:persist="island">
+  <a class="bubble get" href={path('/download/')} aria-label="Download Skylight for Windows 11" title="Download">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5M6 19.2h12"/></svg>
+  </a>
+  <button class="bubble back" type="button" aria-label="Menu" title="Menu" tabindex="-1">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 9h12M6 15h12"/></svg>
+  </button>
+
+  <div class="body">
+    <div class="frame" aria-hidden="true">
+      <div class="skin"><i class="tint"></i><i class="shine"></i><i class="edge"></i></div>
+      <i class="ear left"></i><i class="ear right"></i>
+    </div>
+
+    <div class="content"><div class="layer">
+      <button class="pill" type="button" aria-expanded="false" aria-controls="menu">
+        <Icon name="logo" size={18} />
+        <span class="where">Skylight</span>
+        <span class="visually-hidden">, open the menu</span>
+        <span class="slot" aria-hidden="true">
+          <svg class="ring scroll" viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="8.5" /><circle class="full" cx="12" cy="12" r="8.5" pathLength="100" /></svg>
+          <span class="bars">{bars.map(() => <i />)}</span>
+          <span class="left-time"></span>
+        </span>
+      </button>
+
+      <nav class="card" id="menu" data-card="menu" aria-label="Main">
+        <ul>
+          {PAGES.map((p) => (
+            <li><a href={path(p.to)} draggable="false"><Icon name={p.icon} size={24} /><span><b>{p.name}</b><small>{p.note}</small></span></a></li>
+          ))}
+        </ul>
+        <div class="tray">
+          <span>Or swipe for</span>
+          <button type="button" data-go="music" aria-label="Music" title="Music"><Icon name="note" size={22} /></button>
+          <button type="button" data-go="ai" aria-label="AI usage" title="AI usage"><Icon name="gauge" size={22} /></button>
+          <button type="button" data-go="focus" aria-label="Focus timer" title="Focus timer"><Icon name="timer" size={22} /></button>
+          <button type="button" data-go="memory" aria-label="Memory" title="Memory"><Icon name="mixer" size={22} /></button>
+        </div>
+      </nav>
+
+      <section class="card" data-card="music" aria-label="Music">
+        <div class="glass" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="cover" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="38" cy="25" r="13" /><path d="M0 44C14 34 24 46 36 40S54 36 60 42V60H0Z" /></svg></div>
+        <div class="song"><b class="title"></b><span class="artist"></span></div>
+        <button class="quote" type="button" aria-label="Show all lyrics" aria-pressed="false"><Icon name="quote" size={24} /></button>
+        <span class="bars" aria-hidden="true">{bars.map(() => <i />)}</span>
+        <div class="sheet" tabindex="-1"></div>
+        <div class="deck">
+          <div class="seek"><span class="now">0:00</span><input type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in the song" /><span class="rest">-0:00</span></div>
+          <div class="keys">
+            <button type="button" data-do="back" aria-label="Previous song"><Icon name="next" size={30} /></button>
+            <button type="button" data-do="play" aria-label="Play with sound"><Icon name="play" size={40} /><Icon name="pause" size={40} /></button>
+            <button type="button" data-do="next" aria-label="Next song"><Icon name="next" size={30} /></button>
+          </div>
+        </div>
+        <div class="loud"><Icon name="speaker" size={22} /><input type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume" /><Icon name="headphones" size={24} /></div>
+        <div class="words" aria-hidden="true"><p class="line"></p><p class="after"></p></div>
+      </section>
+
+      <section class="card" data-card="ai" aria-label="AI usage">
+        <div class="page usage">
+          {[['Claude Code', 'Working · website', 'Resets 16:40', 46, 31], ['Codex', 'Updated just now', 'Resets 18:05', 72, 58]].map(([name, what, resets, short, week], i) => (
+            <div class="tool">
+              <b>{name}</b><span class:list={['what', { busy: i === 0 }]}>{what}</span><small>{resets}</small>
+              {[[short, '5 h'], [week, 'Week']].map(([used, label]) => (
+                <span class:list={['dial', { high: Number(used) >= 70 }]} role="img" aria-label={`${label === 'Week' ? 'Weekly' : '5-hour'} limit ${used}% used`}>
+                  <svg class="ring" viewBox="0 0 46 46" width="46" height="46"><circle cx="23" cy="23" r="20" /><circle class="full" cx="23" cy="23" r="20" pathLength="100" style={`--used:${used}`} /></svg>
+                  <em>{used}</em><small>{label}</small>
+                </span>
+              ))}
+            </div>
+          ))}
+          <div class="tool short"><b>Antigravity</b><span class="what">Ready</span></div>
+        </div>
+        <div class="page choice">
+          <div class="head"><span class="sign orange"><Icon name="alert" size={21} /></span><b>Antigravity · website</b><span class="orange">Has a question</span></div>
+          <p>Which pages should I check first?</p>
+          <div class="pair"><button type="button" data-pick>The guide</button><button type="button" data-pick>All of them</button></div>
+        </div>
+        <div class="page ask">
+          <div class="head"><span class="sign orange"><Icon name="alert" size={21} /></span><b>Claude Code · website</b><span class="orange">Wants to use Bash</span></div>
+          <code>npm run build</code>
+          <div class="pair"><button type="button" data-answer="deny">Deny</button><button type="button" data-answer="allow" class="yes">Allow</button></div>
+        </div>
+        <div class="page done">
+          <div class="head"><span class="sign green"><Icon name="check" size={25} /></span><b>Claude Code · website</b><span class="green">Finished</span></div>
+          <p>The build passed and all pages are ready. I left the old ones where they were, so you can compare before you publish.</p>
+          <form class="write"><input type="text" name="reply" aria-label="Reply to Claude Code" placeholder="Reply" maxlength="4000" autocomplete="off" enterkeyhint="send" /><button aria-label="Send" title="Send"><Icon name="send" size={19} /></button></form>
+        </div>
+      </section>
+
+      <section class="card" data-card="focus" aria-label="Focus timer">
+        <span class="mode">Focus</span><time class="clock">25:00</time>
+        <button type="button" data-do="run" aria-label="Start"><Icon name="play" size={24} /><Icon name="pause" size={24} /></button>
+        <button type="button" data-do="skip" aria-label="Skip to the break"><Icon name="next" size={24} /></button>
+        <button type="button" data-do="stop" aria-label="Stop"><Icon name="cross" size={22} /></button>
+      </section>
+
+      <section class="card" data-card="memory" aria-label="Memory in use, an example">
+        <div class="total"><svg class="ring" viewBox="0 0 68 68" width="68" height="68" aria-hidden="true"><circle cx="34" cy="34" r="31" /><circle class="full" cx="34" cy="34" r="31" pathLength="100" style="--used:58" /></svg><b>58%</b><small>9.3 of 16 GB</small></div>
+        <ul>{apps.map((a) => <li style={`--part:${a.part}%`}><span>{a.name}</span><i aria-hidden="true"></i><small>{a.size}</small></li>)}</ul>
+      </section>
+
+      <div class="card" data-card="status"><span class="sign"></span><span class="say"><b></b><small></small></span><span class="level"><em></em><i><u></u></i></span></div>
+      <div class="card" data-card="run"><span class="sign"></span><span class="say"><b></b><small></small></span><time></time></div>
+    </div></div>
+  </div>
+  <p class="visually-hidden" role="status" id="say"></p>
+</header>

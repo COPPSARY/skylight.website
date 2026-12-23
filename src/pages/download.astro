@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import { CHECK, DOWNLOAD, ISSUES, LATEST, RELEASES, REPO, SIZE, VERSION, path, source } from '../data/site';
+const day = new Date(LATEST.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const facts = [
+  ['Version', `${VERSION}, ${day}`],
+  ['File', `${LATEST.file}, ${SIZE}`],
+  ['Runs on', 'Windows 11, 64-bit Intel or AMD'],
+  ['Memory', 'About 5 MB at rest, 10 to 20 MB in use'],
+  ['Rights', 'No administrator needed'],
+  ['Price', 'Free'],
+];
+const open = [
+  ['What goes online', 'Every web request is made in this one file. Only the lyrics search and the Discord connection use it.', 'web.rs', 'crates/skylight/src/sources/web.rs'],
+  ['What it adds to your AI tools', 'The entries it writes to their settings, the copy it saves first, and how it takes them out again.', 'connect.rs', 'crates/skylight/src/connect.rs'],
+  ['What glass sees', 'How it looks at the screen behind the island, blurs it and lets it go. Nothing is saved.', 'behind.rs', 'crates/skylight/src/sources/behind.rs'],
+  ['What the setup does', 'Every file, setting and startup entry it adds, and removes.', 'setup.iss', 'packaging/setup.iss'],
+];
+const check = `Get-FileHash ${LATEST.file}`;
+const make = 'cargo build --release --workspace';
+const steps = [
+  ['Open', `Open ${LATEST.file}. It installs for you only, so it needs no administrator rights.`],
+  ['Choose', 'Two ticks: open Skylight when you sign in, and add the sky command to your terminals.'],
+  ['Look up', 'The island is at the top of your screen. Rest the pointer on it, and it opens.'],
+];
+---
+<Base name="Download" time="sunrise" og="download"
+  title={`Download Skylight ${VERSION} for Windows 11`}
+  description={`Download Skylight ${VERSION}, a free live island for Windows 11. ${SIZE}, no administrator rights. How to install, update and uninstall. Ubuntu Linux is coming soon.`}>
+  <div class="inner">
+    <header class="get">
+      <div class="title">
+        <h1>Download Skylight</h1>
+        <p>A small island for the top of your screen. Here is what you get, before you get it.</p>
+      </div>
+      <div class="file now">
+        <h2>For Windows</h2>
+        <dl>{facts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+        <a class="button" href={DOWNLOAD} data-download>Download the setup</a>
+        <a class="button quiet" href={REPO}>View the source code</a>
+        <p class="fine">Windows may warn you, because the programs are not signed. <a href="#warning">What that means</a></p>
+      </div>
+      <div class="file later">
+        <h2>For Ubuntu Linux</h2>
+        <p><strong>Coming soon.</strong> There is no date yet. New versions are announced <a href={RELEASES}>on GitHub</a>.</p>
+      </div>
+    </header>
+    <section id="before" aria-labelledby="before-title">
+      <h2 id="before-title">Good to know first</h2>
+      <ul class="know">
+        <li><h3>It can open by itself</h3><p>Skylight starts when you sign in, unless you clear that tick in the setup. You can change it later in the settings.</p></li>
+        <li><h3>It connects to your AI tools</h3><p>It adds a few entries to the settings of Claude Code, Codex and Antigravity, if you have them, after saving a copy. <a href={path('/ai/')}>How it connects</a></p></li>
+        <li><h3>It keeps your data here</h3><p>There is no account. Only lyrics searches go online, and Discord if you connect it. <a href={path('/privacy/')}>What stays, what leaves</a></p></li>
+      </ul>
+    </section>
+    <section id="source" aria-labelledby="source-title">
+      <h2 id="source-title">Do not take our word for it</h2>
+      <p class="lead">All of Skylight's source code is on GitHub for anyone to read. These are the parts people ask about first, as they are in version {VERSION}.</p>
+      <ul class="open">{open.map(([what, text, name, file]) => <li><h3>{what}</h3><p>{text}</p><a href={source(file)}>Read <code>{name}</code></a></li>)}</ul>
+      <p class="lead">The setup is built by the maker, not by GitHub. To be sure that what you run is what you read, <a href="#build">build it yourself</a>.</p>
+    </section>
+    <section id="steps" aria-labelledby="steps-title">
+      <h2 id="steps-title">Then, three steps</h2>
+      <ol class="steps">{steps.map(([name, text]) => <li><h3>{name}</h3><p>{text}</p></li>)}</ol>
+    </section>
+    <section class="split" id="warning">
+      <h2>If Windows warns you</h2>
+      <div class="prose">
+        <h3 class="first">A blue window</h3>
+        <p>Windows may show a blue "Windows protected your PC" window. It does that for programs without a paid signature, and Skylight does not have one. It does not mean that something was found.</p>
+        <p>If you trust the download, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If you are not sure, check the file first, or read and build the source yourself.</p>
+        <h3 id="antivirus">An antivirus alert</h3>
+        <p>This is a different warning. Microsoft Defender has flagged test builds of Skylight as <code>Persistence.A!ml</code>. That name stands for a guess about behaviour: a new, unsigned program that starts with Windows. Skylight does start with Windows, unless you clear that tick in the setup.</p>
+        <p>Leave your antivirus on. Check the file as shown below, and if it does not match, delete it. If it matches and is still flagged, you can <a href={CHECK}>ask Microsoft to look at it</a>, and please <a href={ISSUES}>tell us</a> the name of the alert. If you are in doubt, do not install it.</p>
+        <h3>Check the file</h3>
+        <p>Run this in the folder of the download:</p>
+        <div class="command"><code>{check}</code><button class="button quiet" type="button" data-copy={check}>Copy</button></div>
+        {LATEST.sha256
+          ? <><p>For version {VERSION} it must show:</p><p><code class="hash">{LATEST.sha256.toUpperCase()}</code></p></>
+          : <p>Compare it with the SHA-256 beside the file on the <a href={LATEST.url}>release page of version {VERSION}</a>.</p>}
+      </div>
+    </section>
+    <section class="split" id="update">
+      <h2>Update or remove</h2>
+      <div class="prose">
+        <p><strong>Update:</strong> open the newer setup. It closes the island, replaces it, and opens it again. Your settings stay. A version from before the name Skylight is replaced too.</p>
+        <p><strong>Keep it from starting:</strong> open the settings, then General, and turn off opening at sign-in.</p>
+        <p><strong>Remove:</strong> open Installed apps in the Windows settings and uninstall Skylight. What it added to the settings of your AI tools goes too, and so does the Discord sign-in.</p>
+      </div>
+    </section>
+    <section class="split" id="build">
+      <h2>Other ways</h2>
+      <div class="prose">
+        <h3 class="first">A zip with scripts</h3>
+        <p>The <a href={LATEST.url}>release page</a> also has a zip. Unpack all of it and double-click <code>Install</code>. Keep the folder, since <code>uninstall.ps1</code> in it removes Skylight again.</p>
+        <h3>Build it yourself</h3>
+        <p>You need Rust with the MSVC toolchain, and the Windows 11 SDK. Get the source from <a href={REPO}>GitHub</a>, then run:</p>
+        <div class="command"><code>{make}</code><button class="button quiet" type="button" data-copy={make}>Copy</button></div>
+        <p>The program is then in <code>target\release\skylight.exe</code>. Older versions are on the <a href={RELEASES}>releases page</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .prose h3.first { margin-top: 0; }
+  .inner > header.get { display: grid; grid-template: 'title now' 1fr 'later now' auto / minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px clamp(28px, 6vw, 110px); max-width: none; }
+  .inner:has(.get) { padding-top: clamp(150px, 20vh, 240px); }
+  .title { grid-area: title; padding-bottom: 40px; }
+  .now { grid-area: now; }
+  .later { grid-area: later; justify-self: start; max-width: 30em; }
+  .file { padding: clamp(24px, 2.6vw, 40px); border-radius: var(--pane); background: var(--veil); }
+  .file.later { border-radius: var(--pane-flip); }
+  .file h2 { font-size: 30px; }
+  .file dl { margin: 18px 0 28px; }
+  .file dl div { display: grid; grid-template-columns: 6em minmax(0, 1fr); gap: 16px; padding: 11px 0; }
+  .file dl div + div { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  .file dt { color: var(--soft); }
+  .file dd { overflow-wrap: anywhere; margin: 0; font-weight: 620; color: var(--ink); }
+  .file .button { width: 100%; justify-content: center; }
+  .inner > header .file p { margin-top: 18px; font-size: 15px; }
+  .file .button + .button { margin-top: 10px; }
+  .lead { max-width: 38em; font-size: clamp(18px, 1.5vw, 21px); }
+  .open { list-style: none; margin: 48px 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .open li { display: flex; flex-direction: column; padding: clamp(24px, 2.6vw, 40px); border-radius: var(--pane); background: var(--veil); }
+  .open li:nth-child(even) { border-radius: var(--pane-flip); }
+  .open p { margin: 12px 0 24px; }
+  .open a { margin-top: auto; align-self: start; font-weight: 620; }
+  .know { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px clamp(24px, 4vw, 72px); }
+  .know p { margin-top: 12px; }
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .steps li { counter-increment: step; display: flex; flex-direction: column; justify-content: flex-end; min-height: 380px; padding: clamp(24px, 2.6vw, 40px); border-radius: var(--pane); background: var(--veil); }
+  .steps li:nth-child(2) { border-radius: var(--pane-flip); margin-top: 48px; }
+  .steps li:nth-child(3) { margin-top: 96px; }
+  .steps li::before { content: counter(step); margin-bottom: auto; text-align: right; font-size: 120px; font-weight: 640; line-height: 0.8; letter-spacing: -0.06em; }
+  .steps h3 { font-size: clamp(30px, 3.2vw, 48px); }
+  .steps p { margin-top: 12px; overflow-wrap: anywhere; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px clamp(28px, 6vw, 110px); align-items: start; }
+  .split h2 { margin: 0; }
+  .command { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 24px; border-radius: 28px 8px 28px 8px; background: #070b18; color: #fff; }
+  .command code { overflow-x: auto; white-space: nowrap; }
+  .command .button { flex: none; min-height: 44px; padding: 0 20px; background: #fff; color: #06142e; font-size: 16px; }
+  .hash { overflow-wrap: anywhere; color: var(--ink); }
+  @media (max-width: 860px) {
+    .split, .steps, .know, .open { grid-template-columns: minmax(0, 1fr); }
+    .inner > header.get { grid-template: 'title' auto 'now' auto 'later' auto / minmax(0, 1fr); }
+    .later { justify-self: stretch; max-width: none; }
+    .steps li, .steps li:nth-child(n) { min-height: 210px; margin-top: 0; }
+    .steps li::before { font-size: 80px; }
+  }
+</style>

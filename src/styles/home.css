@@ -1,0 +1,87 @@
+.panes { display: none; }
+.panes.open { display: block; position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.panes i { position: absolute; left: -4vw; right: -4vw; height: 51vh; background: #fff; animation: 1s 0.12s cubic-bezier(0.7, 0, 0.15, 1) forwards; }
+.panes i:first-child { top: 0; border-radius: 0 0 24vmin 0; animation-name: pane-up; }
+.panes i:last-child { bottom: 0; border-radius: 24vmin 0 0 0; animation-name: pane-down; }
+@keyframes pane-up { to { transform: translate(-6vw, -104%); visibility: hidden; } }
+@keyframes pane-down { to { transform: translate(6vw, 104%); visibility: hidden; } }
+
+.hero, .last { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 140px var(--side) clamp(36px, 6vh, 72px); }
+.hero h1 .name { display: block; font-size: clamp(76px, min(26.6vw, 58svh), 640px); line-height: 0.8; letter-spacing: -0.07em; font-weight: 660; margin-left: -0.055em; white-space: nowrap; padding-bottom: 0.1em; }
+.hero h1 .what { display: block; margin-top: clamp(26px, 6svh, 72px); font-size: clamp(28px, 3.6vw, 60px); letter-spacing: -0.035em; line-height: 1.04; }
+.start { display: grid; grid-template-columns: minmax(0, 32em) auto; gap: 24px 60px; align-items: end; justify-content: space-between; margin-top: 26px; }
+.last h2 { font-size: clamp(52px, 12.6vw, 230px); letter-spacing: -0.06em; line-height: 0.86; }
+.last .start { margin-top: clamp(30px, 5vw, 70px); }
+.last { min-height: 120svh; }
+
+/* Words rise from behind an edge, which must not cut a g or a full stop. */
+.word-mask { padding: 0.1em 0.06em 0.22em; margin: -0.1em -0.06em -0.22em; }
+
+/* A scene stays on screen for a while, with its top left free for the island. */
+.scene { position: relative; height: 210vh; }
+.stage {
+  position: sticky; top: 0; height: 100svh;
+  display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1.45fr) minmax(280px, 0.8fr);
+  gap: clamp(20px, 4vh, 48px) clamp(28px, 6vw, 110px); align-items: end;
+  padding: 310px var(--side) clamp(36px, 6vh, 72px);
+}
+.stage h2 { grid-area: 2 / 1; }
+.tell { grid-area: 2 / 2; display: grid; gap: 18px; }
+.stage > :not(h2, .tell) { grid-area: 1 / 1 / 2 / 3; }
+
+.sung { align-self: center; color: var(--ink); font-size: clamp(30px, 5.4vw, 92px); font-weight: 720; letter-spacing: -0.045em; line-height: 1; min-height: 2em; text-align: center; opacity: 0.9; }
+.sung span { display: inline-block; white-space: pre; }
+
+#term { align-self: center; justify-self: center; width: min(720px, 100%); height: min(290px, 100%); white-space: pre-wrap; }
+
+.chips { align-self: center; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(8px, 1.2vw, 18px); }
+.chips button { display: grid; align-content: space-between; justify-items: start; height: clamp(120px, 24vh, 210px); padding: clamp(16px, 2vw, 28px); border: 0; border-radius: var(--pane-flip); background: var(--veil); color: var(--ink); font: inherit; font-weight: 620; letter-spacing: -0.015em; text-align: left; cursor: pointer; transition: background 0.25s, color 0.25s, scale 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.chips button:nth-child(even) { border-radius: var(--pane); }
+.chips button:hover { background: var(--ink); color: var(--paper); }
+.chips button:active { scale: 0.94; }
+.chips svg { justify-self: end; }
+
+.string { width: 100vw; height: 100%; margin-left: calc(var(--side) * -1); overflow: visible; touch-action: pan-x pan-y; }
+.string path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; cursor: grab; }
+
+.swatches { align-self: center; display: grid; grid-template-columns: repeat(10, 1fr); gap: clamp(6px, 1vw, 16px); }
+.swatches button { display: grid; gap: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 560; cursor: pointer; }
+.swatches i { display: block; height: clamp(76px, 20vh, 180px); border-radius: clamp(24px, 3vw, 46px) 6px clamp(12px, 1.4vw, 22px) 6px; background: linear-gradient(rgb(255 255 255 / 0.2), transparent 45%), var(--c); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); transition: translate 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.swatches [data-back='glass'] i { backdrop-filter: blur(20px) saturate(140%); }
+.swatches [data-back='picture'] i { background: linear-gradient(160deg, #3fa2ff, #8fd3ff 40%, #ffb786 75%, #b8483a); }
+.swatches button:hover i, .swatches [aria-pressed='true'] i { translate: 0 -10px; }
+.swatches [aria-pressed='true'] i { box-shadow: inset 0 0 0 3px #fff; }
+
+.night { height: 260vh; }
+#stars { position: sticky; top: 0; display: block; width: 100%; height: 100vh; margin-bottom: -100vh; }
+.night .stage { padding-top: 120px; }
+/* So the words stay readable among the dots. */
+.night .stage > * { position: relative; }
+
+@media (pointer: coarse) { #power { display: none; } }
+@media (max-width: 860px) {
+  .start { grid-template-columns: 1fr; }
+  .stage { grid-template: minmax(0, 1fr) auto auto / 1fr; gap: 18px; padding-top: 350px; }
+  #ai .stage { padding-top: 256px; }
+  #look .stage { padding-top: 368px; }
+  #alerts .stage { padding-top: 150px; }
+  #pull .stage { padding-top: 170px; }
+  .stage h2 { grid-area: 2 / 1; }
+  .tell { grid-area: 3 / 1; gap: 14px; }
+  .stage > :not(h2, .tell) { grid-area: 1 / 1; }
+  .tell p { font-size: 16px; line-height: 1.45; }
+  .chips { grid-template-columns: repeat(6, 1fr); }
+  .chips button { grid-column: span 2; height: clamp(88px, 15svh, 130px); padding: 12px 14px; font-size: 14px; border-radius: 26px 6px 14px 6px !important; }
+  .chips button:nth-child(n + 4) { grid-column: span 3; }
+  .chips svg { width: 26px; height: 26px; }
+  .swatches { grid-template-columns: repeat(5, 1fr); }
+  .swatches button { font-size: 12px; gap: 4px; }
+  .swatches i { height: 44px; border-radius: 20px 5px 10px 5px; }
+  .row .button { min-height: 48px; padding: 0 20px; font-size: 16px; }
+}
+/* Too low or too calm for pictures that stand still: let everything flow. */
+@media (max-height: 640px), (prefers-reduced-motion: reduce) {
+  .scene, .night { height: auto; min-height: 100svh; }
+  .stage { position: relative; height: auto; min-height: 100svh; }
+  .stage > :not(h2, .tell) { min-height: 160px; }
+}

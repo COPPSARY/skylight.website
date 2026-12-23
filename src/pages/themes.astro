@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import { LIMITS, PRESETS } from '../island/themes';
+const sliders = [
+  ['cover', 'Tint strength', '%', 'glass'], ['blur', 'Blur', ' px', 'glass'], ['vivid', 'Colour behind', '%', 'glass'],
+  ['edge', 'Outline', '%', ''], ['shine', 'Light from above', '%', ''], ['round', 'Corners', ' px', ''],
+] as const;
+---
+<Base name="Themes" time="dusk" og="themes"
+  title="Themes and glass for your Windows 11 island | Skylight"
+  description="Try Skylight's ten themes live in your browser: plain colours, three kinds of glass or your own picture, with blur, tint, outline and corners to adjust.">
+  <div class="inner">
+    <header>
+      <h1>Dress the island</h1>
+      <p>These are the app's own themes and limits, working on the island above. What you choose stays with you on this site.</p>
+    </header>
+    <section class="studio" aria-label="Theme studio">
+      <div class="presets" role="group" aria-label="Themes">
+        {PRESETS.map(([name, back, tint, cover], i) => (
+          <button type="button" data-preset={i} data-back={back} aria-pressed="false" style={`--c:rgb(${tint.join(' ')} / ${back === 'solid' ? 1 : cover / 100})`}><span>{name}</span></button>
+        ))}
+      </div>
+      <form id="studio">
+        <label class="tint"><span>Colour</span><input type="color" name="tint" value="#000000" /></label>
+        {sliders.map(([id, name, unit, needs]) => (
+          <label data-needs={needs}><span>{name}</span><input type="range" name={id} min={LIMITS[id][0]} max={LIMITS[id][1]} /><output data-unit={unit}></output></label>
+        ))}
+        <div class="row">
+          <button class="button" type="button" id="notch" aria-pressed="false">Make it a notch</button>
+          <button class="button quiet" type="button" id="choose">Use your own picture</button>
+          <button class="button quiet" type="button" id="reset">Back to black</button>
+          <input type="file" id="file" accept="image/*" hidden />
+        </div>
+        <p class="fine">Your picture stays in this browser tab. It is not uploaded or kept.</p>
+      </form>
+    </section>
+    <section class="notes">
+      <div><h2>Always readable</h2><p>Everything on the island is white, so no setting can make it too bright. Colours stop where text would get lost.</p></div>
+      <div><h2>Real glass</h2><p>The app blurs what is behind it on your screen, live. To do that without seeing itself, it is left out of screenshots and screen sharing while a glass theme is on.</p></div>
+      <div><h2>Movement</h2><p>It stretches when you pull it and springs back. If you switched animations off in Windows, you can turn them on for the island only.</p></div>
+    </section>
+  </div>
+  <script>import '../scenes/studio';</script>
+</Base>
+<style>
+  .studio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px clamp(28px, 6vw, 100px); margin-top: 0 !important; }
+  .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; align-content: start; }
+  .presets button { height: 104px; padding: 18px 24px; border: 0; border-radius: var(--pane); background: linear-gradient(rgb(255 255 255 / 0.16), transparent 50%), var(--c); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3); color: #fff; font: inherit; font-weight: 600; text-align: right; cursor: pointer; display: grid; align-items: end; transition: scale 0.4s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  .presets button:nth-child(even) { border-radius: var(--pane-flip); text-align: left; }
+  .presets [data-back='glass'] { backdrop-filter: blur(20px) saturate(140%); }
+  .presets [data-back='picture'] { background: linear-gradient(rgb(0 0 0 / 0.52) 0 0), linear-gradient(160deg, #3fa2ff, #8fd3ff 40%, #ffb786 75%, #b8483a); }
+  .presets button:hover { scale: 1.03; }
+  .presets [aria-pressed='true'] { box-shadow: inset 0 0 0 3px #fff; }
+  form { display: grid; gap: 6px; align-content: start; }
+  label { display: grid; grid-template-columns: 9.5em 1fr 4.2em; gap: 16px; align-items: center; min-height: 48px; transition: opacity 0.2s; }
+  label:has(:disabled) { opacity: 0.78; }
+  output { text-align: right; font-variant-numeric: tabular-nums; }
+  form input[type='range'] { width: 100%; height: 28px; accent-color: #fff; cursor: pointer; }
+  input[type='color'] { width: 64px; height: 38px; padding: 0; border: 2px solid rgb(255 255 255 / 0.6); border-radius: 10px; background: none; cursor: pointer; }
+  form .row { margin-top: 26px; }
+  form .fine { margin-top: 12px; }
+  .notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px clamp(28px, 5vw, 80px); }
+  .notes h2 { font-size: 24px; letter-spacing: -0.025em; line-height: 1.2; }
+  .notes p { margin-top: 10px; }
+  @media (max-width: 860px) {
+    .inner { padding-top: 390px; }
+    .studio, .notes { grid-template-columns: 1fr; }
+    .presets button { height: 78px; padding: 12px 18px; }
+    label { grid-template-columns: 7.6em 1fr 3.6em; gap: 10px; font-size: 16px; }
+  }
+</style>

@@ -1,0 +1,116 @@
+@import '../island/island.css';
+
+:root {
+  --ink: #06142e;
+  --soft: #0b2850;
+  --paper: #fff;
+  --line: rgb(6 20 46 / 0.22);
+  --veil: rgb(255 255 255 / 0.34);
+  --side: clamp(20px, 5vw, 88px);
+  /* The two panes of the logo: a wide curve, a tight corner, a round one. */
+  --pane: clamp(36px, 6vw, 84px) 8px clamp(20px, 3vw, 40px) 8px;
+  --pane-flip: 8px clamp(20px, 3vw, 40px) 8px clamp(36px, 6vw, 84px);
+  --mono: 'Cascadia Code', 'Cascadia Mono', Consolas, ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+:root[data-ink='light'] {
+  --ink: #fff;
+  --soft: #e6e7f5;
+  --paper: #06142e;
+  --line: rgb(255 255 255 / 0.28);
+  --veil: rgb(4 8 30 / 0.36);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 110px; }
+body {
+  margin: 0;
+  min-height: 100svh;
+  font: 450 18px/1.55 Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+#sky { position: fixed; inset: 0; z-index: -1; height: 100lvh; }
+#sky canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.8s; }
+#sky canvas.on { opacity: 1; }
+
+h1, h2, h3 { margin: 0; font-weight: 640; letter-spacing: -0.045em; line-height: 0.98; text-wrap: balance; }
+h1 { font-size: clamp(48px, 10vw, 156px); }
+h2 { font-size: clamp(40px, 6.6vw, 104px); }
+h3 { font-size: 24px; letter-spacing: -0.025em; line-height: 1.2; }
+p { margin: 0; text-wrap: pretty; color: var(--soft); }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--ink); color: var(--paper); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 60; left: 12px; top: -80px; padding: 10px 18px; background: var(--ink); color: var(--paper); border-radius: 12px; }
+.skip:focus { top: 12px; }
+
+.button {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 54px; padding: 0 28px;
+  border: 0; border-radius: 27px;
+  background: var(--ink); color: var(--paper);
+  font: inherit; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; cursor: pointer;
+  transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.button:hover { scale: 1.04; }
+.button:active { scale: 0.96; }
+.button.quiet { background: var(--veil); color: var(--ink); backdrop-filter: blur(14px) saturate(140%); }
+[data-ink='light'] .button.quiet { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.34); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fine { font-size: 15px; }
+
+/* Pages other than home */
+.inner { padding: clamp(200px, 40vh, 420px) var(--side) 140px; }
+.inner > header { max-width: 1180px; margin-bottom: clamp(56px, 9vw, 130px); }
+.inner > header p { max-width: 34em; margin-top: 28px; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.45; }
+.inner > section { margin-top: clamp(80px, 11vw, 170px); }
+.inner > section > h2 { margin-bottom: clamp(28px, 4vw, 56px); font-size: clamp(34px, 4.6vw, 68px); }
+.prose { max-width: 40em; }
+.prose > * + * { margin-top: 1em; }
+.prose h3 { margin-top: 2em; }
+.prose ul, .prose ol { padding-left: 1.2em; color: var(--soft); }
+.prose li + li { margin-top: 0.4em; }
+
+/* A terminal in one pane of the logo. */
+.terminal {
+  margin: 0; padding: clamp(24px, 3vw, 40px) clamp(22px, 3vw, 44px);
+  border-radius: var(--pane);
+  background: #070b18; color: #dfe6f7;
+  font: 450 15px/1.75 var(--mono);
+  overflow-x: auto;
+}
+.terminal .you { color: #fff; font-weight: 600; }
+.terminal .good { color: #4be077; }
+.terminal .wants { color: #ffb14d; }
+.terminal .dim { color: #97a3bf; }
+.terminal button { font: inherit; color: #fff; background: rgb(255 255 255 / 0.13); border: 0; border-radius: 8px; padding: 3px 12px; margin-right: 8px; cursor: pointer; }
+.terminal button:hover { background: rgb(255 255 255 / 0.24); }
+
+footer.end { padding: 60px var(--side) 48px; border-top: 1px solid var(--line); }
+footer.end .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 40px; }
+footer.end ul { list-style: none; margin: 0; padding: 0; }
+footer.end h2 { font-size: 15px; letter-spacing: 0; line-height: 1.6; margin-bottom: 6px; }
+footer.end a { display: inline-block; padding: 4px 0; text-decoration: none; }
+footer.end a:hover { text-decoration: underline; }
+footer.end small { display: block; color: var(--soft); font-size: 14px; line-height: 1.4; }
+footer.end .legal { margin-top: 44px; max-width: 74em; }
+@media (max-width: 860px) { footer.end .cols { grid-template-columns: 1fr 1fr; } }
+
+/* Changing pages: words slide a little, while sky and island carry on. */
+::view-transition-old(root) { animation: 0.16s ease-in both leave; }
+::view-transition-new(root) { animation: 0.4s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both arrive; }
+::view-transition-group(sky), ::view-transition-group(island) { animation: none; }
+::view-transition-old(sky), ::view-transition-old(island) { display: none; }
+::view-transition-new(sky), ::view-transition-new(island) { animation: none; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(26px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01s !important; transition-duration: 0.01s !important; scroll-behavior: auto !important; }
+}

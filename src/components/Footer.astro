@@ -1,0 +1,29 @@
+---
+import { ISSUES, MORE, PAGES, REPO, VERSION, path } from '../data/site';
+---
+<footer class="end">
+  <div class="cols">
+    <div>
+      <h2>Skylight {VERSION}</h2>
+      <p class="fine">A small island at the top of Windows 11.<br />Free, with the source on GitHub.</p>
+    </div>
+    <nav aria-label="Pages">
+      <h2>Pages</h2>
+      <ul>{PAGES.slice(1).map((p) => <li><a href={path(p.to)}>{p.name}</a></li>)}</ul>
+    </nav>
+    <nav aria-label="More about Skylight">
+      <h2>About</h2>
+      <ul>
+        <li><a href={path('/changelog/')}>Changelog</a></li>
+        <li><a href={path('/privacy/')}>Privacy</a></li>
+        <li><a href={REPO}>Source on GitHub</a></li>
+        <li><a href={ISSUES}>Report a problem</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="More from COPPSARY">
+      <h2>More from COPPSARY</h2>
+      <ul>{MORE.map((m) => <li><a href={m.to}>{m.name}<small>{m.note}</small></a></li>)}</ul>
+    </nav>
+  </div>
+  <p class="legal fine">Skylight is made by COPPSARY and is not affiliated with or endorsed by Anthropic, OpenAI, Google, Discord, Microsoft or Canonical. Claude Code, Codex, Antigravity, Discord, Windows and Ubuntu are names of their owners.</p>
+</footer>

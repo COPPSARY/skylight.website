@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import { path, source } from '../data/site';
+---
+<Base name="Privacy" time="night" og="privacy"
+  title="Privacy: what Skylight reads and sends | Windows 11 island"
+  description="What Skylight reads on your PC, the two things that can leave it (lyrics searches and Discord), what is never saved, and what this website does not track.">
+  <div class="inner">
+    <header>
+      <h1>What stays, and what leaves</h1>
+      <p>Skylight sits where it sees a lot: your music, your calls, your AI sessions. So here is what it does with that.</p>
+    </header>
+    <section class="two">
+      <div class="prose">
+        <h2>Stays on your PC</h2>
+        <h3>AI sessions</h3>
+        <p>Replies of finished sessions, and commands waiting for your permission, go from the tool to the island on this PC only. They are kept in memory and never saved. What you write back goes only to the tool you answer. Prompts and account tokens are never passed on. You can turn reply text off.</p>
+        <h3>Glass themes</h3>
+        <p>The island looks at the part of the screen behind it. That picture is blurred, kept in memory only, and replaced many times a second.</p>
+        <h3>Calls</h3>
+        <p>Discord tells the island who is in your channel and who is talking. This is never saved, and the island does not hear or record the call. The sign-in is kept encrypted for your Windows account until you turn this off or uninstall.</p>
+        <h3>Builds and tests</h3>
+        <p>The sky command shows only the program and one plain word after it, since the rest can hold secrets.</p>
+      </div>
+      <div class="prose">
+        <h2>Leaves your PC</h2>
+        <h3>Lyrics</h3>
+        <p>To find synced lyrics, the title, artist and length of a song go to lrclib.net, an online lyrics service. You can turn this off. Titles from a web browser are not sent, unless you made the browser your favourite player.</p>
+        <h3>Discord</h3>
+        <p>If you connect it, the sign-in and the pictures of people and servers come from Discord.</p>
+        <h3>Screen sharing</h3>
+        <p>Others can see the island when you share your screen. A setting hides it from them.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Check it yourself</h2>
+      <div class="prose">
+        <p>Every web request Skylight makes is in <a href={source('crates/skylight/src/sources/web.rs')}>one file of its source code</a>, and only lyrics and Discord use it. <a href={path('/download/#source')}>More parts worth reading</a></p>
+      </div>
+    </section>
+    <section>
+      <h2>This website</h2>
+      <div class="prose">
+        <p>It has no cookies, no ads and no tracking. The theme you pick is stored in your browser and nowhere else. A picture you try on the island stays in the open tab. The site is hosted on GitHub Pages, and GitHub may log the addresses of visitors to keep it safe.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 60px clamp(28px, 7vw, 120px); }
+  .two h2 { font-size: clamp(34px, 4.2vw, 62px); }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { HANDS, KEYS, QUESTIONS } from '../data/guide';
+import { ISSUES, path } from '../data/site';
+---
+<Base name="Guide" time="morning" og="guide"
+  title="Guide: gestures, shortcuts and questions | Skylight"
+  description="How to use Skylight on Windows 11: gestures to open, swipe and hide the island, keyboard shortcuts, and answers about lyrics, screenshots and calls.">
+  <div class="inner">
+    <header>
+      <h1>Hover. Swipe. Push&nbsp;it away.</h1>
+      <p>That is most of it. The rest is here, and you can practise on the island above.</p>
+    </header>
+    <section id="gestures">
+      <h2>With your hands</h2>
+      <table>
+        <thead class="visually-hidden"><tr><th scope="col">Do this</th><th scope="col">To</th></tr></thead>
+        <tbody>{HANDS.map(([how, what]) => <tr><th scope="row">{how}</th><td>{what}</td></tr>)}</tbody>
+      </table>
+    </section>
+    <section id="shortcuts">
+      <h2>With the keyboard</h2>
+      <ul class="keys-list">
+        {KEYS.map(([keys, what]) => <li><span class="caps">{keys.map((k) => <kbd data-key={k}>{k}</kbd>)}</span><span>{what}</span></li>)}
+      </ul>
+      <p class="fine" style="margin-top:28px">These work on this page too. In the app you can change them under Shortcuts, which also tells you when another app already uses one.</p>
+    </section>
+    <section id="questions">
+      <h2>Questions</h2>
+      <div class="asked">
+        {QUESTIONS.map(([q, a]) => <details name="questions"><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
+      </div>
+      <p style="margin-top:36px">Something else? <a href={ISSUES}>Ask on GitHub</a>, or read about <a href={path('/privacy/')}>your data</a>.</p>
+    </section>
+  </div>
+  <script>
+    // The keys on the page go down with the ones on the desk.
+    const press = (e: KeyboardEvent) => {
+      const name = { Control: 'Ctrl', Alt: 'Alt' }[e.key] ?? e.code.replace('Key', '');
+      for (const k of document.querySelectorAll<HTMLElement>(`kbd[data-key="${CSS.escape(name)}"]`)) k.classList.toggle('down', e.type === 'keydown');
+    };
+    addEventListener('keydown', press);
+    addEventListener('keyup', press);
+    addEventListener('blur', () => document.querySelectorAll('kbd.down').forEach((k) => k.classList.remove('down')));
+  </script>
+</Base>
+<style>
+  table { width: 100%; border-collapse: collapse; font-size: clamp(18px, 1.9vw, 27px); letter-spacing: -0.015em; line-height: 1.3; }
+  th, td { padding: 20px 24px 20px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { width: 56%; font-weight: 620; }
+  td { color: var(--soft); }
+  .keys-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; }
+  .keys-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; font-size: clamp(18px, 1.9vw, 27px); letter-spacing: -0.015em; }
+  .caps { display: flex; gap: 10px; }
+  kbd { display: grid; place-items: center; min-width: clamp(64px, 7vw, 104px); height: clamp(64px, 7vw, 104px); padding: 0 18px; border-radius: 20px 6px 14px 6px; background: var(--ink); color: var(--paper); font: 600 clamp(18px, 1.8vw, 26px) Inter, sans-serif; box-shadow: 0 7px 0 #3a5b8c; transition: transform 0.12s, box-shadow 0.12s; }
+  kbd.down { transform: translateY(6px); box-shadow: 0 1px 0 #3a5b8c; }
+  .asked { max-width: 900px; }
+  details { border-top: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 28px; line-height: 1; transition: rotate 0.3s; }
+  [open] summary::after { rotate: 45deg; }
+  details p { max-width: 40em; padding-bottom: 26px; }
+  @media (max-width: 600px) { th, td { display: block; width: auto; } td { border: 0; padding-top: 0; } th { padding-bottom: 6px; } tr { display: block; } }
+</style>

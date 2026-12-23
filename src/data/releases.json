@@ -1,0 +1,52 @@
+[
+  {
+    "tag": "v0.8.1",
+    "name": "Skylight 0.8.1",
+    "date": "2026-12-23T07:28:12Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.1",
+    "body": "**New**\n- Answer your AI tools from the island. When one gives you choices, they appear as buttons. Click one, tick several where that is allowed, or write something else.\n- Reply to a finished session: open it, click \"Reply\", write, and press Enter.\n- Approve a plan from the island, where the tool makes plans.\n- The AI tool that keeps logs can now ask for permission on the island too.\n- A third AI tool: its sessions, questions and replies. It gives no usage figures.\n- \"Approve commands here\" for that third tool, under \"AI tools\". It asks before every command, even those the tool would run by itself, so it is off until you turn it on.\n- A setup program: one file to open, and Skylight is in the Windows list of installed apps.\n- The version is shown in the settings, under General.\n\n**Better**\n- Uses much less memory at rest: about 4 MB on average with music playing, where it was 15.\n- Finds lyrics for more songs, such as Khmer ones.\n\n**Fixed**\n- A terminal window no longer opens when some AI tools call Skylight.\n- A tool without known usage no longer says it was updated thousands of days ago.\n\n**Good to know**\n- When it opens, the island adds a few entries to the settings of each AI tool it finds, after saving a copy. Turning a tool off under \"AI tools\" removes them.\n- The tool that keeps logs needs your agreement once: type `/hooks` in it and trust Skylight. Until then its questions and permissions stay in the terminal. Usage and replies work without that.\n- The third tool counts as busy while the island waits for your reply, so it waits only 20 seconds unless you open the reply.\n- Answers and replies were tested with simulated messages, not yet inside live sessions of each tool. Please report anything odd.\n\n**Install or update**\n\nDownload `SkylightSetup.exe` and open it. Your settings are kept.\n\nIf you prefer scripts, download `skylight.zip`, unpack all of it, and double-click `Install` in the unpacked folder.\n\nWindows may warn you, because the programs are not signed.\n",
+    "file": "SkylightSetup.exe",
+    "size": 3145015,
+    "sha256": "ebc4f88d41cd3e4530b9faac145dfbecc7f534a354a17f3ab2917f1dfdcad10c"
+  },
+  {
+    "tag": "v0.8.0",
+    "name": "Skylight 0.8.0",
+    "date": "2026-12-23T06:01:10Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.0",
+    "body": "The app is now called **Skylight**, with a new logo. Installing this version replaces the old one and keeps your settings.\n\n**New**\n- Themes: plain colours, three kinds of glass, or your own picture. Colour, blur, tint, outline, light and corners can be adjusted.\n- Notch style: the island can hang from the edge of the screen.\n- A settings window. Open it with the gear beside the open island, or by opening Skylight again.\n- Alerts for charging, low battery, energy saver, power mode, and Bluetooth devices, with their battery level if they tell one.\n- Memory: the total and the four largest apps, with a small ring beside the bar when memory runs low.\n- The island hides while an app window is in the way. Rest the pointer on the middle of the top edge, or press Ctrl+Alt+I, to call it back.\n- It can stay visible over fullscreen apps, if you turn that on.\n\n**Changed**\n- One swipe moves one card. You can choose several in the settings.\n- The island stretches when you pull it and springs back.\n- Players show the app's own icon.\n- The command for builds and tests is now `sky`, for example `sky cargo test`. The old `islet` command is removed.\n\n**Good to know**\n- While a glass theme is on, the island is left out of screenshots and screen sharing.\n- If animations are switched off in Windows, you can turn them on for the island only.\n- Alerts for real chargers and Bluetooth devices, and hiding over fullscreen games, have had little testing on real hardware. Please report anything odd.\n\n**Install or update**\n1. Download `skylight.zip` and unpack all of it.\n2. Double-click `Install` in the unpacked folder.\n\nWindows may warn you, because the programs are not signed.\n",
+    "file": "",
+    "size": 0,
+    "sha256": ""
+  },
+  {
+    "tag": "v0.7.2",
+    "name": "Skylight 0.7.2",
+    "date": "2026-12-22T19:25:57Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.7.2",
+    "body": "**New**\n- AI tools connect by themselves when the island opens. Each has its own switch under \"AI tools\", and one you turn off stays off.\n- Your first voice chat call shows a Connect button. Settings also have a new \"Calls\" page.\n- Khmer text uses its own bundled font.\n\n**Fixed**\n- Mute and deafen in voice chat react at once, keep the same labels, and follow the chat app's own rules. If a change is refused, the island says so.\n\n**Good to know**\n- To connect an AI tool, the island adds a few entries to that tool's own settings file, after saving a copy. Turning the tool off removes them.\n- Showing who is talking is limited by the chat service to accounts added as testers.\n- If you mute from the island and then quit it, the chat app may turn your microphone back on.\n\n**Install or update**\n1. Download the zip and unpack all of it.\n2. Double-click `Install` in the unpacked folder.\n\nWindows may warn you, because the programs are not signed. Your settings are kept.\n",
+    "file": "",
+    "size": 0,
+    "sha256": ""
+  },
+  {
+    "tag": "v0.7.1",
+    "name": "Skylight 0.7.1",
+    "date": "2026-12-22T19:07:17Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.7.1",
+    "body": "**Fixed**\n- The AI tool could not be connected, or connected again, when the island was opened straight from the zip. The zip now has an `Install` to double-click, and the island tells you if you forgot to unpack it.\n- Settings now show each AI tool on its own row: one needs connecting, the other is found by itself.\n\n**New**\n- \"Show AI usage\" takes AI usage out of the bar. Finished work and permission requests still appear.\n- The island opens when you sign in. Turn it off in its settings, under General.\n\n**Install or update**\n1. Download the zip and unpack all of it.\n2. Double-click `Install` in the unpacked folder.\n\nWindows may warn you, because the programs are not signed. Your settings are kept.\n",
+    "file": "",
+    "size": 0,
+    "sha256": ""
+  },
+  {
+    "tag": "v0.7.0",
+    "name": "Skylight 0.7.0",
+    "date": "2026-12-22T18:37:04Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.7.0",
+    "body": "A lightweight, native island for the top of your Windows 11 desktop.\n\n**New since 0.6.0**\n- Tall lyrics view over the colours of the artwork. It follows the song, scrolls, and jumps to the line you click.\n- Voice calls: a call card with mute and volume. If your voice chat app supports it, also who is in the call and who is talking.\n- AI sessions with full replies, and allow or deny for permission requests.\n- Build and test alerts, a focus timer, and keyboard shortcuts.\n- Settings inside the island, and animated buttons, sliders and song changes.\n\n**Install**\n1. Download the zip and unpack it.\n2. Open a terminal in that folder and run `powershell -ExecutionPolicy Bypass -File install.ps1`\n\nWindows may warn you, because the programs are not signed. Your settings are kept when you update.\n\n**Good to know**\n- Showing who is talking is limited by the chat service to accounts added as testers. Everyone else gets the plain call card.\n- If you mute from the island during a call and then quit it, the chat app may turn your microphone back on.\n",
+    "file": "",
+    "size": 0,
+    "sha256": ""
+  }
+]

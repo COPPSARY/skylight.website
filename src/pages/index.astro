@@ -1,0 +1,132 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { REPO, SIZE, VERSION, path } from '../data/site';
+import { PRESETS } from '../island/themes';
+import '../styles/home.css';
+const words = ['Leave', 'the', 'window', 'open'];
+const alerts = [
+  { id: 'charge', icon: 'bolt', name: 'Plug in' },
+  { id: 'low', icon: 'bolt', name: 'Low battery' },
+  { id: 'buds', icon: 'earbuds', name: 'Earbuds' },
+  { id: 'saver', icon: 'leaf', name: 'Energy saver' },
+  { id: 'build', icon: 'prompt', name: 'Run a build' },
+] as const;
+---
+<Base name="Home" time="morning" og="home"
+  title="Skylight: a live island for Windows 11"
+  description="A free, native island for the top of Windows 11. Music with synced lyrics, Claude Code and Codex limits, alerts and a focus timer, in about 5 MB of memory at rest.">
+
+  <div class="panes" aria-hidden="true"><i></i><i></i></div>
+  <script is:inline>
+    (() => {
+      try {
+        if (sessionStorage.seen || scrollY > 10 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        sessionStorage.seen = 1;
+        document.querySelector('.panes').classList.add('open');
+      } catch {}
+    })();
+  </script>
+
+  <section class="hero" data-time="0">
+    <h1><span class="name">Skylight</span> <span class="what">A live island for Windows&nbsp;11</span></h1>
+    <div class="start">
+      <p>Your music, your AI tools and the small news of your PC, in one bar at the top of the screen. The menu up there is a working copy. Try it.</p>
+      <div class="row">
+        <a class="button" href={path('/download/')}>Download for Windows</a>
+        <a class="button quiet" href={path('/features/')}>See what it does</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="music" data-time="0.2" data-scene="music">
+    <div class="stage">
+      <p class="sung" aria-hidden="true">{words.map((w) => <span>{w} </span>)}</p>
+      <h2>It knows the words.</h2>
+      <div class="tell">
+        <p>Play a song in any music app. Skylight shows the artwork with a live waveform, and opens to synced lyrics. Scroll to read ahead, or click a line to jump there.</p>
+        <div class="row">
+          <button class="button" type="button" id="hear">Hear this one</button>
+          <button class="button quiet" type="button" id="lyrics">Show all lyrics</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="ai" data-time="0.23" data-scene="ai">
+    <div class="stage">
+      <pre class="terminal" id="term" tabindex="0" aria-label="A Claude Code session, as an example"></pre>
+      <h2>It asks. You answer up there.</h2>
+      <div class="tell">
+        <p>When Claude Code wants permission, the whole command appears on the island. Allow or deny it without looking for the right terminal. Nothing is ever allowed without your click. When it is done, write back from the island too.</p>
+        <p><a href={path('/ai/')}>Limits, replies and builds, for Claude Code, Codex and Antigravity</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="alerts" data-time="0.26" data-scene="">
+    <div class="stage">
+      <div class="chips">
+        {alerts.map((a) => <button type="button" data-alert={a.id}><Icon name={a.icon} size={44} /><span>{a.name}</span></button>)}
+      </div>
+      <h2>Small news, quickly told.</h2>
+      <div class="tell">
+        <p>A short alert when you plug in, run low, or connect a Bluetooth device. Then it is gone again. Press one to see it.</p>
+        <p id="power" hidden>Reading this on a laptop? Plug it in or pull the plug now. This page notices.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="pull" data-time="0.29" data-scene="focus">
+    <div class="stage">
+      <svg class="string" aria-hidden="true"><path /></svg>
+      <h2>Pull it. It pulls back.</h2>
+      <div class="tell">
+        <p>Drag the island sideways and it stretches like a rubber band, then switches to the next card. Push it up to close it. The string down here is tied to it, so pluck that too.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene" id="look" data-time="0.5" data-scene="music">
+    <div class="stage">
+      <div class="swatches" role="group" aria-label="Themes">
+        {PRESETS.map(([name, back, tint, cover], i) => (
+          <button type="button" data-preset={i} data-back={back} aria-pressed="false" style={`--c:rgb(${tint.join(' ')} / ${back === 'solid' ? 1 : cover / 100})`}><i></i><span>{name}</span></button>
+        ))}
+      </div>
+      <h2>Let the evening through.</h2>
+      <div class="tell">
+        <p>Three kinds of glass, plain colours, or your own picture. Float it, or join it to the edge of the screen as a notch. What you pick here stays with you on this site.</p>
+        <div class="row">
+          <button class="button" type="button" id="notch" aria-pressed="false">Make it a notch</button>
+          <a class="button quiet" href={path('/themes/')}>Open the theme studio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene night" id="light" data-time="0.75" data-scene="">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="stage">
+      <h2>Fifteen stars out of eight thousand.</h2>
+      <div class="tell">
+        <p>Each dot is one megabyte. Together they are a PC with 8 GB of memory. The bright ones are Skylight while you use it: about 10 to 20 MB. At rest it needs about 5, so only five stay lit.</p>
+        <p>It is written in Rust for Windows itself, with no browser inside. The download is {SIZE}, and it needs no administrator rights.</p>
+        <p><a href={path('/download/#source')}>Read the source code</a>, starting with what goes online.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="last" data-time="1">
+    <h2>Open the window.</h2>
+    <div class="start">
+      <p>Open the setup, and the island is there a moment later. It comes back each time you sign in, if you like.</p>
+      <div class="row">
+        <a class="button" href={path('/download/')}>Download Skylight {VERSION}</a>
+        <a class="button quiet" href={REPO}>View the source code</a>
+      </div>
+      <p class="fine">Windows 11, {SIZE}, free. Windows may warn you, because the programs are not signed. <a href={path('/download/#warning')}>What that means</a>. Ubuntu Linux is coming soon.</p>
+    </div>
+  </section>
+  <script>import '../scenes/home';</script>
+</Base>
