@@ -79,6 +79,16 @@ const data = {
       document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
     </script>
     <ClientRouter />
+    {/* Counts visits without cookies. Pages change without a reload, so each one is counted here. */}
+    <script is:inline async src="https://gc.zgo.at/count.js" data-goatcounter="https://skylight.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true}'></script>
+    <script is:inline>
+      let arrived = true;
+      document.addEventListener('astro:page-load', () => {
+        // Where the visitor came from belongs to the first page only.
+        window.goatcounter?.count?.({ path: location.pathname, ...(arrived ? {} : { referrer: '' }) });
+        arrived = false;
+      });
+    </script>
   </head>
   <body data-name={name} data-time={TIMES[time]}>
     <a class="skip" href="#main">Skip to the content</a>
