@@ -7,6 +7,7 @@ export const RELEASES = `${REPO}/releases`;
 /** Where anyone can ask Microsoft to look at a file. */
 export const CHECK = 'https://www.microsoft.com/wdsi/filesubmission';
 export const ISSUES = `${REPO}/issues`;
+export const SPONSOR = 'https://github.com/sponsors/COPPSARY';
 /** The launch, and Product Hunt's own badge for it, which counts the votes. */
 export const PRODUCT_HUNT = {
   to: 'https://www.producthunt.com/products/skylight-5?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-skylight-5',
