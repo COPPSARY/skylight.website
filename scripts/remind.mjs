@@ -50,6 +50,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!issue) console.log(`The pages describe ${newest.tag}, or it has nothing for them`);
   else if (process.argv.includes('--dry-run')) console.log(`${issue.title}\n\n${issue.body}`);
   // Only its own issues count, open or closed, as anyone can use the same title.
-  else if (JSON.parse(gh(['issue', 'list', '--app', 'github-actions', '--state', 'all', '--limit', '200', '--json', 'title'])).some((i) => i.title === issue.title)) console.log('There is an issue for it');
+  else if (JSON.parse(gh(['issue', 'list', '--state', 'all', '--limit', '1000', '--json', 'title,author'])).some((i) => i.author.login === 'app/github-actions' && i.title === issue.title)) console.log('There is an issue for it');
   else console.log(gh(['issue', 'create', '--title', issue.title, '--body-file', '-'], issue.body));
 }
