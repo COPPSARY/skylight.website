@@ -375,6 +375,11 @@ test('nothing is wider than a small phone, and every link and tag is right', asy
       links: [...document.querySelectorAll('a[href]')].map((a) => a.href), ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
     }));
     assert.ok(d.wide <= 320, `${p} is ${d.wide} wide`);
+    if (p === '/download/') for (const s of ['windows', 'mac', 'linux']) {
+      await t.click(`.pick label:has([value=${s}])`);
+      const wide = await t.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(wide <= 320, `${p} for ${s} is ${wide} wide`);
+    }
     assert.equal(d.h1, 1, p);
     assert.equal(new Set(d.ids).size, d.ids.length, `${p} repeats an id`);
     assert.ok(d.title.length <= 65 && d.description.length >= 100 && d.description.length <= 165, `${p}: title ${d.title.length}, description ${d.description.length}`);

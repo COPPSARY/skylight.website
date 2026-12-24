@@ -252,7 +252,7 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
   .steps li::before { content: counter(step); margin-bottom: auto; text-align: right; font-size: 120px; font-weight: 640; line-height: 0.8; letter-spacing: -0.06em; }
   .steps h3 { font-size: clamp(30px, 3.2vw, 48px); }
   .steps p { margin-top: 12px; overflow-wrap: anywhere; }
-  .run { max-width: 44em; margin-top: 56px; display: grid; gap: 14px; }
+  .run { max-width: 44em; margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .get-page:not(:has(#os-windows:checked)) h3.self { margin-top: 0; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px clamp(28px, 6vw, 110px); align-items: start; }
   .split h2 { margin: 0; }
