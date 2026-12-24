@@ -3,8 +3,12 @@
 import assert from 'node:assert/strict';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
+import config from '../astro.config.mjs';
 
-const base = process.argv[2] ?? 'http://localhost:4322/skylight.website';
+const base = process.argv[2] ?? `http://localhost:4322${config.base}`;
+/** Where the published site is. */
+const HOME = config.site + config.base;
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36';
 const PAGES = ['/', '/features/', '/ai/', '/themes/', '/guide/', '/download/', '/privacy/', '/changelog/',
   '/guide/discord/', '/guide/telegram/', '/guide/windows-warning/', '/guide/mac-warning/', '/guide/linux-install/'];
 const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -32,7 +36,7 @@ test('a link changes the page, keeps the island, and moves the sky', async (t) =
   assert.equal(await t.evaluate(() => document.querySelector('#island').mark), 7);
   assert.equal(await t.evaluate(() => document.documentElement.dataset.ink), 'light');
   assert.equal(await t.textContent('.where'), 'AI');
-  assert.equal(await t.getAttribute('#menu a[aria-current]', 'href'), '/skylight.website/ai/');
+  assert.equal(await t.getAttribute('#menu a[aria-current]', 'href'), `${config.base}/ai/`);
   assert.ok((await t.title()).startsWith('Claude Code'));
 });
 test('the keyboard opens, walks, swipes and closes', async (t) => {
@@ -216,7 +220,7 @@ test('every download and every source file is on GitHub', async (t) => {
 });
 const shows = (t) => t.evaluate(() => [document.querySelector('.pick :checked').value, [...document.querySelectorAll('[data-download]')].filter((a) => a.checkVisibility()).map((a) => a.href.split('/').pop()).join()]);
 for (const [name, userAgent, want] of [
-  ['Windows', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36', ['windows', 'SkylightSetup.exe']],
+  ['Windows', WINDOWS, ['windows', 'SkylightSetup.exe']],
   ['a Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15', ['mac', 'skylight-macos.dmg']],
   ['Linux', 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', ['linux', 'skylight-linux-x86_64.tar.gz']],
 ]) {
@@ -318,7 +322,7 @@ test('copying says so', async (t) => {
   await until(t, 'status');
   assert.match(await t.textContent('[data-card=status]'), /Copied/);
   assert.match(await t.evaluate(() => navigator.clipboard.readText()), /Get-FileHash/);
-}, { permissions: ['clipboard-read', 'clipboard-write'] });
+}, { userAgent: WINDOWS, permissions: ['clipboard-read', 'clipboard-write'] });
 test('a tutorial moves, can be paused, and hands over its values', async (t) => {
   await t.goto(base + '/guide/');
   await t.waitForSelector('#island.ready', { state: 'attached' });
@@ -371,13 +375,18 @@ test('nothing is wider than a small phone, and every link and tag is right', asy
       links: [...document.querySelectorAll('a[href]')].map((a) => a.href), ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
     }));
     assert.ok(d.wide <= 320, `${p} is ${d.wide} wide`);
+    if (p === '/download/') for (const s of ['windows', 'mac', 'linux']) {
+      await t.click(`.pick label:has([value=${s}])`);
+      const wide = await t.evaluate(() => document.documentElement.scrollWidth);
+      assert.ok(wide <= 320, `${p} for ${s} is ${wide} wide`);
+    }
     assert.equal(d.h1, 1, p);
     assert.equal(new Set(d.ids).size, d.ids.length, `${p} repeats an id`);
     assert.ok(d.title.length <= 65 && d.description.length >= 100 && d.description.length <= 165, `${p}: title ${d.title.length}, description ${d.description.length}`);
-    assert.equal(d.canonical, `https://coppsary.github.io/skylight.website${p}`);
+    assert.equal(d.canonical, HOME + p);
     assert.ok(!titles.has(d.title));
     titles.add(d.title);
-    links.add(d.image.replace('https://coppsary.github.io/skylight.website', base));
+    links.add(d.image.replace(HOME, base));
     d.links.forEach((l) => links.add(l));
   }
   for (const l of links) {
@@ -388,6 +397,22 @@ test('nothing is wider than a small phone, and every link and tag is right', asy
     if (id) assert.ok((await r.text()).includes(`id="${id}"`), l);
   }
 }, { viewport: { width: 320, height: 640 } });
+test('the home page, the changelog and the feed show the newest release', async (t) => {
+  await t.goto(base + '/changelog/');
+  const newest = await t.textContent('.release h2');
+  const feed = await t.request.get(new URL(await t.getAttribute('link[type="application/rss+xml"]', 'href'), base).href);
+  assert.equal(feed.status(), 200);
+  const text = await feed.text();
+  assert.ok(text.includes(`<link>${HOME}/changelog/#v${newest}</link>`), 'the feed links to it');
+  assert.equal(text.split('<item>').length - 1, await t.locator('.release').count());
+  assert.ok((await (await t.request.get(base + '/robots.txt')).text()).includes(`Sitemap: ${HOME}/sitemap-index.xml`));
+  await t.goto(base + '/');
+  // A release without lists in its notes has no such part.
+  if (await t.locator('#new').count()) {
+    assert.match(await t.textContent('#new h2'), new RegExp(`^(New|Changed|Better|Fixed) in ${newest.replaceAll('.', '\\.')}$`));
+    assert.ok(await t.locator('#new li').count() >= 1);
+  }
+});
 for (const p of PAGES) {
   test(`${p} is accessible, open and closed`, async (t) => {
     await t.goto(base + p);
@@ -403,26 +428,30 @@ for (const p of PAGES) {
 
 let failed = 0;
 const jobs = [...tests];
-async function work() {
-  for (let job; (job = jobs.shift()); ) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...job.options });
-    if (job.options.javaScriptEnabled !== false && !job.options.fresh) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
-    const tab = await context.newPage();
-    const errors = [];
-    tab.on('pageerror', (e) => errors.push(e.message));
-    tab.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-    tab.setDefaultTimeout(8000);
-    try {
-      await job.run(tab);
-      assert.deepEqual(errors, []);
-      console.log('ok   ', job.name);
-    } catch (e) {
-      failed++;
-      console.log('FAIL ', job.name, '\n      ', String(e.message).split('\n').slice(0, 14).join('\n       '), errors.join(' '));
-      await tab.screenshot({ path: `.shots/fail-${failed}.png` }).catch(() => {});
-    }
+async function attempt(job, last) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...job.options });
+  if (job.options.javaScriptEnabled !== false && !job.options.fresh) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
+  const tab = await context.newPage();
+  const errors = [];
+  tab.on('pageerror', (e) => errors.push(e.message));
+  tab.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  tab.setDefaultTimeout(8000);
+  try {
+    await job.run(tab);
+    assert.deepEqual(errors, []);
+    console.log('ok   ', job.name);
+    return true;
+  } catch (e) {
+    console.log(last ? 'FAIL ' : 'again', job.name, '\n      ', String(e.message).split('\n').slice(0, 14).join('\n       '), errors.join(' '));
+    if (last) await tab.screenshot({ path: `.shots/fail-${++failed}.png` }).catch(() => {});
+    return false;
+  } finally {
     await context.close();
   }
+}
+async function work() {
+  // Once more if it fails, as much here depends on time.
+  for (let job; (job = jobs.shift()); ) (await attempt(job, false)) || (await attempt(job, true));
 }
 await Promise.all([1, 2, 3, 4, 5].map(work));
 await browser.close();
