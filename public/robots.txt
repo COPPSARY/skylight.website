@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://coppsary.github.io/skylight.website/sitemap-index.xml

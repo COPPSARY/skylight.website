@@ -1,10 +1,8 @@
 ---
-import { marked } from 'marked';
 import Base from '../layouts/Base.astro';
+import { html } from '../data/markdown';
 import { RELEASE_LIST as releases, path } from '../data/site';
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-// Each version has its own h2, so headings inside the notes go below it.
-const html = (text: string) => (marked.parse(text.replace(/^\*\*(.+)\*\*$/gm, '### $1'), { async: false }) as string).replace(/<(\/?)h[1-3]/g, '<$1h3');
 ---
 <Base name="Changelog" time="dusk" og="changelog"
   title="Changelog: what is new in Skylight"
@@ -12,7 +10,7 @@ const html = (text: string) => (marked.parse(text.replace(/^\*\*(.+)\*\*$/gm, '#
   <div class="inner">
     <header>
       <h1>What changed, and when</h1>
-      <p>Taken from the releases on GitHub. Newest first.</p>
+      <p>Taken from the releases on GitHub. Newest first. To hear of the next one, <a href={path('/changelog.xml')}>follow the feed</a>.</p>
     </header>
     {releases.map((r) => (
       <section class="release" id={r.tag}>

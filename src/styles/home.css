@@ -18,6 +18,11 @@
 .last .start { margin-top: clamp(30px, 5vw, 70px); }
 .last { min-height: 120svh; }
 
+/* Written by the notes of the newest release, so it has to fit any text. */
+.news { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 36px clamp(28px, 6vw, 110px); padding: clamp(140px, 24vh, 260px) var(--side) 0; }
+.news ul { margin: 0 0 36px; padding: 0; list-style: none; }
+.news li { padding: 22px 0; border-top: 1px solid var(--line); font-size: clamp(20px, 1.9vw, 28px); font-weight: 520; line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; overflow-wrap: anywhere; }
+
 /* Words rise from behind an edge, which must not cut a g or a full stop. */
 .word-mask { padding: 0.1em 0.06em 0.22em; margin: -0.1em -0.06em -0.22em; }
 
@@ -64,7 +69,7 @@
 
 @media (pointer: coarse) { #power { display: none; } }
 @media (max-width: 860px) {
-  .start { grid-template-columns: 1fr; }
+  .start, .news { grid-template-columns: minmax(0, 1fr); }
   .stage { grid-template: minmax(0, 1fr) auto auto / 1fr; gap: 18px; padding-top: 350px; }
   #ai .stage { padding-top: 256px; }
   #look .stage { padding-top: 368px; }

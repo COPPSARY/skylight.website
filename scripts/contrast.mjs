@@ -7,7 +7,7 @@ const base = process.argv[2] ?? 'http://localhost:4321/skylight.website';
 const jobs = [];
 for (const size of [[1440, 900], [390, 844]]) {
   for (const p of ['/features/', '/ai/', '/themes/', '/guide/', '/download/', '/download/#mac', '/download/#linux', '/privacy/', '/changelog/', '/guide/discord/', '/guide/telegram/', '/guide/windows-warning/', '/guide/mac-warning/', '/guide/linux-install/']) jobs.push([p, [0, 0.35, 0.7, 1], size]);
-  jobs.unshift(['/', ['.hero', '#music', '#ai', '#alerts'], size], ['/', ['#pull', '#look', '#light', '.last'], size]);
+  jobs.unshift(['/', ['.hero', '#music', '#ai', '#alerts'], size], ['/', ['#pull', '#look', '#light', '#new', '.last'], size]);
 }
 const lum = (c) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
 const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);

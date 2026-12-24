@@ -1,6 +1,8 @@
 // Saves the app's GitHub releases for the changelog and the download page.
-// If GitHub cannot be reached, the copy in the repository stays in use.
+// If that fails on GitHub, nothing is published: the saved copy may be older than
+// what the site shows now. On your own computer the saved copy stays in use.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { setTimeout as wait } from 'node:timers/promises';
 
 // The app's old name stays off the site.
 const rename = (text) => text
@@ -13,13 +15,10 @@ const FILES = { windows: 'SkylightSetup.exe', mac: 'skylight-macos.dmg', linux: 
 const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'website-build' };
 if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
 
-/** What the site says would not fit this release. On GitHub this stops the publishing. */
-function unfit(why) {
-  if (process.env.CI) process.exitCode = 1;
-  throw new Error(why);
-}
+/** What the site says would not fit this release. Asking again does not help. */
+class Unfit extends Error {}
 
-try {
+async function save() {
   const answer = await fetch('https://api.github.com/repos/COPPSARY/skylight/releases?per_page=50', { headers, signal: AbortSignal.timeout(15000) });
   if (!answer.ok) throw new Error(`GitHub said ${answer.status}`);
   const list = (await answer.json())
@@ -38,17 +37,34 @@ try {
     })
     .sort((a, b) => b.date.localeCompare(a.date));
   const newest = list[0];
+  if (!newest) throw new Error('GitHub listed no releases');
   const missing = Object.entries(FILES).filter(([system]) => !newest.files[system]).map(([, name]) => name);
-  if (missing.length) unfit(`${newest.tag} has no ${missing.join(' and no ')}`);
+  if (missing.length) throw new Unfit(`${newest.tag} has no ${missing.join(' and no ')}`);
   // The site links to these files of the source, which can move.
   const source = Object.values(JSON.parse(readFileSync(new URL('../src/data/source-files.json', import.meta.url), 'utf8')));
   const gone = (await Promise.all(source.map(async (file) => {
     const r = await fetch(`https://raw.githubusercontent.com/COPPSARY/skylight/${newest.tag}/${file}`, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
-    return r.status === 404 ? file : null;
+    if (!r.ok && r.status !== 404) throw new Error(`GitHub said ${r.status} for ${file}`);
+    return r.ok ? null : file;
   }))).filter(Boolean);
-  if (gone.length) unfit(`${newest.tag} no longer has ${gone.join(' and ')}. Correct src/data/source-files.json`);
+  if (gone.length) throw new Unfit(`${newest.tag} no longer has ${gone.join(' and ')}. Correct src/data/source-files.json`);
   writeFileSync(new URL('../src/data/releases.json', import.meta.url), JSON.stringify(list, null, 2) + '\n');
   console.log(`Saved ${list.length} releases, newest ${newest.tag}`);
-} catch (error) {
-  console.warn(`Kept the saved releases: ${error.message}`);
+}
+
+for (let left = 2; ; left--) {
+  try {
+    await save();
+    break;
+  } catch (error) {
+    if (left && !(error instanceof Unfit)) {
+      await wait(3000);
+      continue;
+    }
+    if (process.env.CI) {
+      console.error(`::error::${error.message}`);
+      process.exitCode = 1;
+    } else console.warn(`Kept the saved releases: ${error.message}`);
+    break;
+  }
 }

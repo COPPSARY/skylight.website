@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { REPO, SIZES, VERSION, path } from '../data/site';
+import { line } from '../data/markdown';
+import { highlights } from '../data/notes';
+import { LATEST, REPO, SIZES, VERSION, path } from '../data/site';
 import { PRESETS } from '../island/themes';
 import '../styles/home.css';
+const news = highlights(LATEST.body);
 const words = ['Leave', 'the', 'window', 'open'];
 const alerts = [
   { id: 'charge', icon: 'bolt', name: 'Plug in' },
@@ -118,6 +121,16 @@ const alerts = [
       </div>
     </div>
   </section>
+
+  {news && (
+    <section class="news" id="new" data-time="1">
+      <h2>{news.word} in {VERSION}</h2>
+      <div>
+        <ul>{news.points.map((p) => <li set:html={line(p)} />)}</ul>
+        <a class="button quiet" href={path('/changelog/')}>See all changes</a>
+      </div>
+    </section>
+  )}
 
   <section class="last" data-time="1">
     <h2>Open the window.</h2>
