@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { sections } from '../src/data/notes.ts';
-import { PRESETS } from '../src/island/themes.ts';
+import { KITS, PRESETS } from '../src/island/themes.ts';
 
 const parts = (tag) => tag.replace(/^v/, '').split('.').map(Number);
 export function later(a, b) {
@@ -15,7 +15,7 @@ export function later(a, b) {
 }
 
 /** Names of the themes in the app's theme.rs that the site does not have. */
-export function newThemes(source, known = PRESETS.map(([name]) => name)) {
+export function newThemes(source, known = [...PRESETS.map(([name]) => name), ...KITS.map((k) => k.name)]) {
   const list = /const PRESETS[^=]*=\s*\[([\s\S]*?)\n\];/.exec(source)?.[1] ?? '';
   const names = [...list.matchAll(/(?:plain\(\s*|\bname:\s*)"([^"]+)"/g)].map((m) => m[1]);
   return names.filter((n) => !known.includes(n));

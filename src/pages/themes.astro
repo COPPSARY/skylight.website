@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import Kits from '../components/Kits.astro';
+import { HAS_KITS } from '../data/site';
 import { LIMITS, PRESETS } from '../island/themes';
 const sliders = [
   ['cover', 'Tint strength', '%', 'glass'], ['blur', 'Blur', ' px', 'glass'], ['vivid', 'Colour behind', '%', 'glass'],
@@ -10,7 +12,7 @@ const layouts = [['below', 'Below'], ['short', 'Split, short'], ['long', 'Split,
 ---
 <Base name="Themes" time="dusk" og="themes"
   title="Themes, glass and the Mac notch | Skylight"
-  description="Try Skylight's ten themes live in your browser: plain colours, three kinds of glass or your own picture. And see it hang from the notch of a Mac.">
+  description={`Try Skylight's ${HAS_KITS ? 'fourteen' : 'ten'} themes live in your browser: plain colours, three kinds of glass or your own picture. And see it hang from the notch of a Mac.`}>
   <div class="inner">
     <header>
       <h1>Dress the island</h1>
@@ -36,6 +38,7 @@ const layouts = [['below', 'Below'], ['short', 'Split, short'], ['long', 'Split,
         <p class="fine">Your picture stays in this browser tab. It is not uploaded or kept.</p>
       </form>
     </section>
+    <Kits />
     <section class="camera" id="camera">
       <div class="say">
         <h2>On a Mac with a notch</h2>

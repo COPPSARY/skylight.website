@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const base = 'http://localhost:4321/skylight.website';
 const logo = readFileSync('public/logo.svg', 'utf8');
 const pages = {
-  home: ['/', 'Skylight', 'A live island for Windows, Mac and Linux', 'focus'],
+  home: ['/', 'Skylight', 'A dynamic island for Windows, Mac and Linux', 'focus'],
   features: ['/features/', 'All in one<br>small bar', 'Skylight for Windows, Mac and Linux', 'music'],
   ai: ['/ai/', 'Know<br>your limits', 'Claude Code, Codex and Antigravity', 'ai'],
   themes: ['/themes/', 'Dress<br>the island', 'Skylight for Windows, Mac and Linux', 'music'],

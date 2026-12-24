@@ -14,12 +14,18 @@ const [fill, , edge] = ICONS.pointer;
 // The point of the arrow is in the middle of the ring.
 const arrow = (size: number, color: string) =>
   `<g transform="translate(${-26 * 0.23 + (26 - size) / 2} ${-26 * 0.15 + (26 - size) / 2}) scale(${size / 24})"><path d="${fill}" fill="${color}" stroke="${color}" stroke-width="${edge}" stroke-linejoin="round"/></g>`;
+const ring = s.bright ? '#123a7a' : '#fff';
 const hand = rest
-  ? `<g data-hand transform="translate(${rest[0]} ${rest[1]})"><g data-ring><circle r="20" fill="#fff" fill-opacity="0.22" stroke="#fff" stroke-opacity="0.95" stroke-width="2.2"/></g>${arrow(26, '#000')}${arrow(20.8, '#fff')}</g>`
+  ? `<g data-hand transform="translate(${rest[0]} ${rest[1]})"><g data-ring><circle r="20" fill="${ring}" fill-opacity="0.2" stroke="${ring}" stroke-opacity="0.95" stroke-width="2.2"/></g>${arrow(26, '#000')}${arrow(20.8, '#fff')}</g>`
   : '';
-const drawing = s.page +
+const parts = s.page +
   s.parts.map(([from, to, part]) => `<g data-from="${from}" data-to="${to}" opacity="${to === last && from <= click ? 1 : 0}">${part}</g>`).join('') +
   hand;
+// Each colour gradient once, under a name that no other drawing on the page has.
+const shades = new Set<string>();
+const drawing = (parts.replace(/<defs>.*?<\/defs>/g, (d) => { shades.add(d); return ''; }))
+  .replace(/^/, () => [...shades].join(''))
+  .replace(/(id="|url\(#)/g, `$1${name}-`);
 ---
 <svg class="screen" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} role="img" aria-label={says} data-long={s.long} data-path={JSON.stringify(s.path)} data-clicks={JSON.stringify(s.clicks)} set:html={drawing} />
 <style>

@@ -5,7 +5,7 @@ import { player } from './player';
 import { Pull, lean, type Bend } from './pull';
 import { Spring, RELEASE } from './spring';
 import { CARDS, State, type Card, type View } from './state';
-import { hex, preset, tidy, type Theme } from './themes';
+import { cutOut, hex, kitOf, preset, tidy, type Theme } from './themes';
 import { lineAt, SONGS } from './songs';
 
 export type Style = 'island' | 'notch';
@@ -26,6 +26,8 @@ const OPEN = 110;
 const CLOSE = 300;
 const BRIEF = 3600;
 const GAP = 8;
+/** Height of .content, which every card has to fit in. */
+const TALLEST = 480;
 
 const $ = <T extends HTMLElement = HTMLElement>(q: string, from: ParentNode = root) => from.querySelector<T>(q)!;
 let root: HTMLElement;
@@ -164,7 +166,23 @@ function draw() {
   frame.style.setProperty('--round', `${round}px`);
   const side = (widest() - w) / 2;
   const top = style === 'notch' ? 0 : round;
-  $('.content').style.clipPath = `inset(0 ${side}px ${440 - h}px round ${top}px ${top}px ${round}px ${round}px)`;
+  const kit = kitOf(theme);
+  if (kit && kit.corner !== 'round') {
+    const [cut, slash] = [round * (2 - Math.SQRT2), kit.corner === 'slash'];
+    const path = (at: [number, number][], x = 0) => at.map(([a, b]) => `${a + x}px ${b}px`).join(',');
+    const outer = cutOut(w, h, cut, slash);
+    $('.skin').style.clipPath = `polygon(${path(outer)})`;
+    $('.edge').style.clipPath = `polygon(evenodd, ${path(outer)}, ${path(cutOut(w, h, cut, slash, kit.pen))})`;
+    $('.content').style.clipPath = `polygon(${path(outer, side)})`;
+  } else {
+    $('.skin').style.clipPath = $('.edge').style.clipPath = '';
+    $('.content').style.clipPath = `inset(0 ${side}px ${TALLEST - h}px round ${top}px ${top}px ${round}px ${round}px)`;
+  }
+  if (kit?.art) {
+    const { wide, high, zoom } = kit.art;
+    const scale = (Math.max(w / wide, h / high) * zoom) / 100;
+    $('.tint').style.backgroundSize = `auto, ${wide * scale}px ${high * scale}px`;
+  } else $('.tint').style.backgroundSize = '';
   const content = $('.layer');
   content.style.filter = blur > 0.1 ? `blur(${blur}px)` : '';
   content.style.transform = Math.abs(at.enter.value) > 0.1 ? `translateX(${at.enter.value}px)` : '';
@@ -306,7 +324,16 @@ export function dress(next: Theme, as: Style = style, save = true) {
   set('--edge-low', String((theme.edge / 100) * (theme.back === 'solid' ? 1 : 0.4)));
   set('--shine', String(theme.shine / 100));
   set('--picture', picture || 'linear-gradient(160deg, #3fa2ff, #8fd3ff 40%, #ffb786 75%, #b8483a)');
+  const kit = kitOf(theme);
   root.dataset.back = theme.back;
+  root.dataset.corner = kit?.corner ?? '';
+  root.dataset.kit = kit?.id ?? '';
+  set('--wire', kit ? kit.line.join(' ') : '255 255 255');
+  set('--pen', `${kit?.pen ?? 1}px`);
+  if (kit?.art) {
+    set('--picture', `url("${import.meta.env.BASE_URL.replace(/\/$/, '')}/kits/${kit.id}.webp")`);
+    set('--spot', `${kit.art.across}% ${kit.art.down}%`);
+  } else set('--spot', 'center');
   root.dataset.style = style;
   if (save) {
     chosen = true;
@@ -342,7 +369,7 @@ export function paste(file: File) {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const singing = () => $('[data-card=music]').classList.contains('singing');
-const tall = () => Math.min(420, Math.max(300, innerHeight - 90));
+const tall = () => Math.min(TALLEST, Math.max(300, innerHeight - 90));
 let beat = 0;
 let heard = 0;
 let second = '';
@@ -352,12 +379,55 @@ let line = -2;
 let song = '';
 let seeking = false;
 let browsing = 0;
+let glide = 0;
+
+/** Brings the line being sung to its place, a third down, as the app does. */
+function follow(atOnce = false) {
+  const sheet = $('.sheet');
+  const target = sheet.children[Math.max(0, line)] as HTMLElement | undefined;
+  cancelAnimationFrame(glide);
+  if (!target) return;
+  const high = sheet.clientHeight;
+  const to = Math.max(0, Math.min(target.offsetTop + 7 - high * 0.3, sheet.scrollHeight - high));
+  let from = sheet.scrollTop;
+  // After a jump in the song: come in from nearby instead of racing past everything.
+  if (Math.abs(to - from) > high) from = to - 90 * Math.sign(to - from);
+  if (atOnce || still.matches) {
+    sheet.scrollTop = to;
+    return;
+  }
+  const start = performance.now();
+  const step = (ms: number) => {
+    const t = Math.min(1, Math.max(0, (ms - start) / 520));
+    sheet.scrollTop = from + (to - from) * (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+    if (t < 1) glide = requestAnimationFrame(step);
+  };
+  glide = requestAnimationFrame(step);
+}
+
+/** Someone reads elsewhere. The song takes over again three seconds later. */
+function browse() {
+  cancelAnimationFrame(glide);
+  clearTimeout(browsing);
+  $('.sheet').classList.add('reading');
+  browsing = window.setTimeout(settle, 3000);
+}
+
+function settle() {
+  clearTimeout(browsing);
+  browsing = 0;
+  $('.sheet').classList.remove('reading');
+  follow();
+}
 
 export function sing(on: boolean) {
   const card = $('[data-card=music]');
   card.style.setProperty('--tall', `${tall()}px`);
   card.classList.toggle('singing', on);
   $('.quote').setAttribute('aria-pressed', String(on));
+  clearTimeout(browsing);
+  browsing = 0;
+  $('.sheet').classList.remove('reading');
   line = -2;
   arrange();
   feed();
@@ -408,16 +478,16 @@ function music(ms: number) {
     }
     const next = lineAt(s, now + 0.15);
     if (next !== line) {
+      const fresh = line === -2;
       line = next;
       $('.line', card).textContent = s.lines[next]?.text ?? '• • •';
       $('.after', card).textContent = s.lines[next + 1]?.text ?? '';
       again($('.words'), 'new');
-      const sheet = $('.sheet');
-      [...sheet.children].forEach((b, i) => b.classList.toggle('now', i === next));
-      const target = sheet.children[Math.max(0, next)] as HTMLElement | undefined;
-      if (target && performance.now() > browsing) {
-        sheet.scrollTo({ top: target.offsetTop - 26, behavior: still.matches ? 'auto' : 'smooth' });
-      }
+      [...$('.sheet').children].forEach((b, i) => {
+        b.classList.toggle('now', i === next);
+        (b as HTMLElement).style.setProperty('--far', String(next < 0 ? i : Math.abs(i - next)));
+      });
+      if (!browsing) follow(fresh);
       tell('line', { song: s, line: next });
     }
   }
@@ -466,11 +536,12 @@ function startMusic() {
   };
   $<HTMLInputElement>('.loud input').oninput = (e) => player.setVolume(+(e.target as HTMLInputElement).value);
   const sheet = $('.sheet');
-  // Reading ahead: the song takes over again a little later.
-  for (const what of ['wheel', 'touchmove']) sheet.addEventListener(what, () => { browsing = performance.now() + 3000; }, { passive: true });
+  for (const what of ['wheel', 'touchmove']) sheet.addEventListener(what, browse, { passive: true });
   sheet.onclick = (e) => {
     const to = (e.target as HTMLElement).dataset.at;
-    if (to) player.seek(+to);
+    if (!to) return;
+    player.seek(+to);
+    settle();
   };
   player.setVolume(player.volume);
 }

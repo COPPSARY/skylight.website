@@ -7,7 +7,7 @@ export const GET: APIRoute = ({ site }) => {
   const at = (to: string) => new URL(path(to), site).href;
   return rss({
     title: 'Skylight releases',
-    description: 'What changed in each version of Skylight, the live island for Windows, Mac and Linux.',
+    description: 'What changed in each version of Skylight, the dynamic island for Windows, Mac and Linux.',
     site: at('/changelog/'),
     trailingSlash: false,
     items: RELEASE_LIST.map((r) => ({ title: r.name, link: at(`/changelog/#${r.tag}`), pubDate: new Date(r.date), content: html(r.body) })),

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { Pull, give, lean } from '../src/island/pull.ts';
 import { Spring } from '../src/island/spring.ts';
 import { State } from '../src/island/state.ts';
-import { PRESETS, hex, preset, tidy, unhex, which } from '../src/island/themes.ts';
+import { KITS, PRESETS, cutOut, dressKit, hex, preset, tidy, unhex, which } from '../src/island/themes.ts';
 
 test('a spring overshoots a little and then rests on its target', () => {
   const s = new Spring(0);
@@ -133,9 +133,27 @@ test('visitors get the download for their system', () => {
   assert.equal(guess(''), 'windows');
 });
 
-test('the site never uses the name Apple owns', () => {
+test('the old name of the app stays off the site', () => {
   const root = new URL('../src/', import.meta.url);
   const files = readdirSync(root, { recursive: true, withFileTypes: true }).filter((f) => f.isFile());
-  const found = files.filter((f) => /dynamic.?isl/i.test(readFileSync(join(f.parentPath, f.name), 'utf8')));
+  const found = files.filter((f) => /dynamic.?islet/i.test(readFileSync(join(f.parentPath, f.name), 'utf8')));
   assert.deepEqual(found.map((f) => f.name), []);
+});
+
+test('a special theme survives being saved, and an unknown one is dropped', () => {
+  for (const k of KITS) {
+    const t = dressKit(k.id, 30);
+    assert.deepEqual(tidy(JSON.parse(JSON.stringify(t))), t);
+    assert.equal(which(t), -1);
+  }
+  assert.equal(tidy({ ...preset(0), kit: 'nope' }).kit, undefined);
+  assert.equal(preset(3).kit, undefined);
+});
+
+test('cut corners stay inside the island, and the outline is as wide everywhere', () => {
+  const [outer, inner] = [cutOut(460, 250, 24, false), cutOut(460, 250, 24, false, 2)];
+  assert.ok([...outer, ...inner].every(([x, y]) => x >= 0 && x <= 460 && y >= 0 && y <= 250));
+  // Across the cut corner, too: the lines there are x + y = c.
+  const gap = (inner[0][0] + inner[0][1] - outer[0][0] - outer[0][1]) / Math.SQRT2;
+  assert.ok(Math.abs(gap - 2) < 0.01, String(gap));
 });

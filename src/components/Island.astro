@@ -1,6 +1,7 @@
 ---
+import Festive from './Festive.astro';
 import Icon from './Icon.astro';
-import { PAGES, path } from '../data/site';
+import { HAS_KITS, PAGES, path } from '../data/site';
 const bars = [0, 1, 2, 3, 4, 5];
 const apps = [
   { name: 'Browser', size: '1.9 GB', part: 100 },
@@ -19,7 +20,7 @@ const apps = [
 
   <div class="body">
     <div class="frame" aria-hidden="true">
-      <div class="skin"><i class="tint"></i><i class="shine"></i><i class="edge"></i></div>
+      <div class="skin"><i class="tint"></i>{HAS_KITS && <Festive />}<i class="shine"></i><i class="edge"></i></div>
       <i class="ear left"></i><i class="ear right"></i>
     </div>
 
@@ -51,10 +52,9 @@ const apps = [
       </nav>
 
       <section class="card" data-card="music" aria-label="Music">
-        <div class="glass" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="cover" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="38" cy="25" r="13" /><path d="M0 44C14 34 24 46 36 40S54 36 60 42V60H0Z" /></svg></div>
         <div class="song"><b class="title"></b><span class="artist"></span></div>
-        <button class="quote" type="button" aria-label="Show all lyrics" aria-pressed="false"><Icon name="quote" size={24} /></button>
+        <button class="quote" type="button" aria-label="Show all lyrics" aria-pressed="false"><Icon name="quote" size={19} /></button>
         <span class="bars" aria-hidden="true">{bars.map(() => <i />)}</span>
         <div class="sheet" tabindex="-1"></div>
         <div class="deck">
