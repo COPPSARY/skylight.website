@@ -461,7 +461,7 @@ test('the badge of Product Hunt is there and leads to the launch', async (t) => 
   const badge = t.locator('.hero .hunt');
   assert.ok(await badge.isVisible());
   assert.match(await badge.getAttribute('href'), /^https:\/\/www\.producthunt\.com\/products\/skylight-5\?/);
-  assert.deepEqual(await badge.locator('img').evaluate((i) => [i.alt, i.offsetWidth, i.offsetHeight]), ['Skylight on Product Hunt', 250, 54]);
+  assert.deepEqual(await badge.locator('img').evaluate((i) => [i.alt, i.offsetWidth, i.offsetHeight]), ['Skylight, a top product of the day on Product Hunt', 250, 54]);
 });
 test('the home page, the changelog and the feed show the newest release', async (t) => {
   await t.goto(base + '/changelog/');

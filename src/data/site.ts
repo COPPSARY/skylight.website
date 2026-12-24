@@ -8,10 +8,10 @@ export const RELEASES = `${REPO}/releases`;
 export const CHECK = 'https://www.microsoft.com/wdsi/filesubmission';
 export const ISSUES = `${REPO}/issues`;
 export const SPONSOR = 'https://github.com/sponsors/COPPSARY';
-/** The launch, and Product Hunt's own badge for it, which counts the votes. */
+/** The launch, and Product Hunt's own badge for the place it took that day. */
 export const PRODUCT_HUNT = {
-  to: 'https://www.producthunt.com/products/skylight-5?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-skylight-5',
-  badge: 'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1379889&theme=neutral',
+  to: 'https://www.producthunt.com/products/skylight-5?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-skylight-5',
+  badge: 'https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1379889&theme=neutral&period=daily',
 };
 export interface File { name: string; size: number; sha256: string }
 export interface Release { tag: string; name: string; date: string; url: string; body: string; files: Partial<Record<System, File>>; built: boolean }
