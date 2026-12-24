@@ -1,0 +1,27 @@
+---
+import { ICONS } from '../island/icons';
+import { SCREENS, SIZE, type Script, type ScreenName } from './screens';
+interface Props { name: ScreenName; says: string }
+const { name, says } = Astro.props;
+const s: Script = SCREENS[name];
+// Standing still, it shows how the page looks in the end, as the app does,
+// with nothing that would cover where to click.
+const last = Math.max(...s.parts.map((p) => p[1]));
+const click = s.clicks.at(-1) ?? Infinity;
+// Where nothing is clicked, the cursor rests where it first stops.
+const rest = (s.clicks.length ? [...s.path].reverse().find((p) => p[0] <= click) : s.path[1])?.[1];
+const [fill, , edge] = ICONS.pointer;
+// The point of the arrow is in the middle of the ring.
+const arrow = (size: number, color: string) =>
+  `<g transform="translate(${-26 * 0.23 + (26 - size) / 2} ${-26 * 0.15 + (26 - size) / 2}) scale(${size / 24})"><path d="${fill}" fill="${color}" stroke="${color}" stroke-width="${edge}" stroke-linejoin="round"/></g>`;
+const hand = rest
+  ? `<g data-hand transform="translate(${rest[0]} ${rest[1]})"><g data-ring><circle r="20" fill="#fff" fill-opacity="0.22" stroke="#fff" stroke-opacity="0.95" stroke-width="2.2"/></g>${arrow(26, '#000')}${arrow(20.8, '#fff')}</g>`
+  : '';
+const drawing = s.page +
+  s.parts.map(([from, to, part]) => `<g data-from="${from}" data-to="${to}" opacity="${to === last && from <= click ? 1 : 0}">${part}</g>`).join('') +
+  hand;
+---
+<svg class="screen" viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} role="img" aria-label={says} data-long={s.long} data-path={JSON.stringify(s.path)} data-clicks={JSON.stringify(s.clicks)} set:html={drawing} />
+<style>
+  .screen { display: block; width: 100%; height: auto; border-radius: 12px; font-family: Inter, sans-serif; white-space: pre; }
+</style>

@@ -115,7 +115,7 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
       <div class="prose">
         <h3 class="first">A blue window</h3>
         <p>Windows may show a blue "Windows protected your PC" window. It does that for programs without a paid signature, and Skylight does not have one. It does not mean that something was found.</p>
-        <p>If you trust the download, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If you are not sure, check the file first, or read and build the source yourself.</p>
+        <p>If you trust the download, choose <strong>More info</strong>, then <strong>Run anyway</strong>. If you are not sure, check the file first, or read and build the source yourself. <a href={path('/guide/windows-warning/')}>See where to click</a>.</p>
         <h3 id="antivirus">An antivirus alert</h3>
         <p>This is a different warning. Microsoft Defender has flagged test builds of Skylight as <code>Persistence.A!ml</code>. That name stands for a guess about behaviour: a new, unsigned program that starts with Windows. Skylight does start with Windows, unless you clear that tick in the setup.</p>
         <p>Leave your antivirus on. Check the file as shown below, and if it does not match, delete it. If it matches and is still flagged, you can <a href={CHECK}>ask Microsoft to look at it</a>, and please <a href={ISSUES}>tell us</a> the name of the alert. If you are in doubt, do not install it.</p>
@@ -125,7 +125,7 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
       <h2>If macOS stops it</h2>
       <div class="prose">
         <p>It will, the first time. Apple checks apps for developers who pay for that, and Skylight is not one of them. It does not mean that something was found.</p>
-        <p>If you trust the download, open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, and choose <strong>Open Anyway</strong>. If you are not sure, check the file first, or read and build the source yourself.</p>
+        <p>If you trust the download, open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, and choose <strong>Open Anyway</strong>. If you are not sure, check the file first, or read and build the source yourself. <a href={path('/guide/mac-warning/')}>See where to click</a>.</p>
         <h3>What macOS asks later</h3>
         <p>It asks before Skylight may see Bluetooth devices. It may also ask before Skylight listens to what is playing, which is only used to draw the level bars. Saying no turns off just that part.</p>
       </div>
@@ -140,7 +140,7 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
           <li>It cannot be left out of screenshots and screen sharing.</li>
           <li>The Discord sign-in is in a file only you can read, but it is not encrypted.</li>
         </ul>
-        <p>Your shortcuts are added to those of the desktop.</p>
+        <p>Your shortcuts are added to those of the desktop. <a href={path('/guide/linux-install/')}>Install it step by step</a>.</p>
       </div>
     </section>
     <section class="split" id="check">
@@ -256,9 +256,6 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
   .get-page:not(:has(#os-windows:checked)) h3.self { margin-top: 0; }
   .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px clamp(28px, 6vw, 110px); align-items: start; }
   .split h2 { margin: 0; }
-  .command { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 24px; border-radius: 28px 8px 28px 8px; background: #070b18; color: #fff; }
-  .command code { overflow-x: auto; white-space: nowrap; }
-  .command .button { flex: none; min-height: 44px; padding: 0 20px; background: #fff; color: #06142e; font-size: 16px; }
   .hash { overflow-wrap: anywhere; color: var(--ink); }
   @media (max-width: 860px) {
     .split, .steps, .know, .open { grid-template-columns: minmax(0, 1fr); }

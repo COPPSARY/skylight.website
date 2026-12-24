@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 const base = process.argv[2] ?? 'http://localhost:4321/skylight.website';
 const jobs = [];
 for (const size of [[1440, 900], [390, 844]]) {
-  for (const p of ['/features/', '/ai/', '/themes/', '/guide/', '/download/', '/download/#mac', '/download/#linux', '/privacy/', '/changelog/']) jobs.push([p, [0, 0.35, 0.7, 1], size]);
+  for (const p of ['/features/', '/ai/', '/themes/', '/guide/', '/download/', '/download/#mac', '/download/#linux', '/privacy/', '/changelog/', '/guide/discord/', '/guide/telegram/', '/guide/windows-warning/', '/guide/mac-warning/', '/guide/linux-install/']) jobs.push([p, [0, 0.35, 0.7, 1], size]);
   jobs.unshift(['/', ['.hero', '#music', '#ai', '#alerts'], size], ['/', ['#pull', '#look', '#light', '.last'], size]);
 }
 const lum = (c) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -31,7 +31,7 @@ async function work() {
         const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n; (n = walk.nextNode()); ) {
           const el = n.parentElement;
-          if (!n.textContent.trim() || el.closest('#island, script, style, .terminal, [hidden], .skip, .visually-hidden, .command, .mac')) continue;
+          if (!n.textContent.trim() || el.closest('#island, script, style, .terminal, [hidden], .skip, .visually-hidden, .command, .mac, .screen')) continue;
           const range = document.createRange();
           range.selectNodeContents(n);
           const style = getComputedStyle(el);

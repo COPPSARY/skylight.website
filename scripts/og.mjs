@@ -14,6 +14,11 @@ const pages = {
   download: ['/download/', 'Open<br>the window', 'Skylight for Windows, Mac and Linux', 'menu'],
   privacy: ['/privacy/', 'What stays,<br>what leaves', 'Skylight for Windows, Mac and Linux', 'memory'],
   changelog: ['/changelog/', 'What changed,<br>and when', 'Skylight for Windows, Mac and Linux', 'focus'],
+  'discord': ['/guide/discord/', 'Connect<br>Discord', 'Skylight, step by step', 'focus'],
+  'telegram': ['/guide/telegram/', 'Telegram on<br>the island', 'Skylight, step by step', 'focus'],
+  'windows-warning': ['/guide/windows-warning/', 'Windows<br>warns you', 'Skylight, step by step', 'menu'],
+  'mac-warning': ['/guide/mac-warning/', 'macOS<br>stops it', 'Skylight, step by step', 'menu'],
+  'linux-install': ['/guide/linux-install/', 'Install<br>on Linux', 'Skylight, step by step', 'menu'],
 };
 const browser = await chromium.launch({ channel: 'chrome' });
 await Promise.all(Object.entries(pages).map(async ([name, [path, title, under, card]]) => {

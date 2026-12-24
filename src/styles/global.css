@@ -108,6 +108,11 @@ code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }
 .terminal button { font: inherit; color: #fff; background: rgb(255 255 255 / 0.13); border: 0; border-radius: 8px; padding: 3px 12px; margin-right: 8px; cursor: pointer; }
 .terminal button:hover { background: rgb(255 255 255 / 0.24); }
 
+/* A line to copy, with its button. */
+.command { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 8px 8px 24px; border-radius: 28px 8px 28px 8px; background: #070b18; color: #fff; }
+.command code { overflow-x: auto; white-space: nowrap; }
+.command .button { flex: none; min-height: 44px; padding: 0 20px; background: #fff; color: #06142e; font-size: 16px; }
+
 footer.end { padding: 60px var(--side) 48px; border-top: 1px solid var(--line); }
 footer.end .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 40px; }
 footer.end ul { list-style: none; margin: 0; padding: 0; }

@@ -5,7 +5,8 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
 
 const base = process.argv[2] ?? 'http://localhost:4322/skylight.website';
-const PAGES = ['/', '/features/', '/ai/', '/themes/', '/guide/', '/download/', '/privacy/', '/changelog/'];
+const PAGES = ['/', '/features/', '/ai/', '/themes/', '/guide/', '/download/', '/privacy/', '/changelog/',
+  '/guide/discord/', '/guide/telegram/', '/guide/windows-warning/', '/guide/mac-warning/', '/guide/linux-install/'];
 const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
 const tests = [];
 const test = (name, run, options = {}) => tests.push({ name, run, options });
@@ -318,6 +319,28 @@ test('copying says so', async (t) => {
   assert.match(await t.textContent('[data-card=status]'), /Copied/);
   assert.match(await t.evaluate(() => navigator.clipboard.readText()), /Get-FileHash/);
 }, { permissions: ['clipboard-read', 'clipboard-write'] });
+test('a tutorial moves, can be paused, and hands over its values', async (t) => {
+  await t.goto(base + '/guide/');
+  await t.waitForSelector('#island.ready', { state: 'attached' });
+  await t.click('.lessons a[href$="/guide/discord/"]');
+  await t.waitForURL('**/guide/discord/');
+  const states = () => t.evaluate(() => [...new Set(document.getAnimations().filter((a) => a.effect.target.closest?.('.screen')).map((a) => a.playState))]);
+  await t.waitForSelector('[data-pause]');
+  await t.locator('.screen').first().scrollIntoViewIfNeeded();
+  await t.waitForTimeout(300);
+  // Only what is in view moves.
+  assert.deepEqual((await states()).sort(), ['paused', 'running']);
+  await t.click('[data-pause]');
+  assert.deepEqual(await states(), ['paused']);
+  await t.click('[data-copy="http://127.0.0.1"]');
+  assert.equal(await t.evaluate(() => navigator.clipboard.readText()), 'http://127.0.0.1');
+}, { permissions: ['clipboard-read', 'clipboard-write'] });
+test('calm visitors see the drawings standing still', async (t) => {
+  await t.goto(base + '/guide/discord/');
+  await t.waitForSelector('#island.ready', { state: 'attached' });
+  assert.equal(await t.evaluate(() => document.getAnimations().filter((a) => a.effect.target.closest?.('.screen')).length), 0);
+  assert.equal(await t.isVisible('[data-pause]'), false);
+}, { reducedMotion: 'reduce' });
 test('everything is there without scripts', async (t) => {
   await t.goto(base + '/');
   assert.ok(await t.isVisible('#menu a:has-text("Download")'));

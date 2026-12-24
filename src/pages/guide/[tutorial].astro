@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import Screen from '../../components/Screen.astro';
+import { TUTORIALS, type Copy, type Tutorial } from '../../data/tutorials';
+import { path } from '../../data/site';
+
+export function getStaticPaths() {
+  return TUTORIALS.map((t) => ({ params: { tutorial: t.slug }, props: { t } }));
+}
+const { t } = Astro.props as { t: Tutorial };
+const others = TUTORIALS.filter((o) => o !== t);
+const copies = (list: Copy[] = []) => list;
+---
+<Base name="Guide" time="morning" og={t.slug} title={t.title} description={t.description}
+  crumb={t.name} howto={{ name: t.heading, steps: t.steps.map((s) => ({ name: s.title, text: s.text })) }}>
+  <div class="inner tutorial">
+    <header>
+      <h1>{t.heading}</h1>
+      <p>{t.intro}</p>
+      <p class="fine"><a href={path('/guide/')}>Guide</a> / {t.name}</p>
+      <button class="button quiet" type="button" data-pause hidden>Pause the drawings</button>
+    </header>
+    <ol class="walk">
+      {t.steps.map((s, i) => (
+        <li id={`step-${i + 1}`}>
+          <div class="told">
+            <h2><span aria-hidden="true">{i + 1}</span> {s.title}</h2>
+            <p>{s.text}</p>
+            {copies(s.copy).map((c) => (
+              <div class="value">
+                <p class="fine">{c.label}</p>
+                <div class="command"><code>{c.value}</code><button class="button quiet" type="button" data-copy={c.value} aria-label={`Copy: ${c.label}`}>Copy</button></div>
+              </div>
+            ))}
+          </div>
+          <Screen name={s.screen} says={s.says} />
+        </li>
+      ))}
+    </ol>
+    <section aria-label="Good to know">
+      {t.notes.map((n) => (
+        <div class="note">
+          <h2>{n.title}</h2>
+          <div class="prose">
+            <p>{n.text}</p>
+            {copies(n.copy).map((c) => (
+              <div class="value">
+                <p class="fine">{c.label}</p>
+                <div class="command"><code>{c.value}</code><button class="button quiet" type="button" data-copy={c.value} aria-label={`Copy: ${c.label}`}>Copy</button></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      <p><a href={t.more.to}>{t.more.text}</a></p>
+    </section>
+    <nav aria-labelledby="others-title">
+      <h2 id="others-title">Other tutorials</h2>
+      <ul>{others.map((o) => <li><a href={path(`/guide/${o.slug}/`)}>{o.name}</a></li>)}</ul>
+    </nav>
+  </div>
+  <script>
+    import { startTutorial } from '../../scenes/tutorial';
+    document.addEventListener('astro:page-load', startTutorial);
+  </script>
+</Base>
+<style>
+  .inner > header h1 { font-size: clamp(44px, 7.4vw, 116px); }
+  .inner > header .fine { margin-top: 18px; }
+  .inner > header .button { margin-top: 24px; }
+  .inner > header .button[hidden] { display: none; }
+  .walk { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .walk li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px clamp(24px, 4vw, 64px); align-items: center; padding: clamp(22px, 2.6vw, 40px); border-radius: var(--pane); background: var(--veil); }
+  .walk li:nth-child(even) { border-radius: var(--pane-flip); }
+  .walk h2 { font-size: clamp(28px, 3vw, 44px); line-height: 1.08; }
+  .walk h2 span { margin-right: 0.2em; }
+  .walk h2 + p { margin-top: 14px; }
+  .value { margin-top: 18px; }
+  .value .fine { margin-bottom: 6px; }
+  /* Long values wrap, so nothing is out of sight. */
+  .value code { min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 14px; }
+  .note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px clamp(28px, 6vw, 110px); margin-bottom: 48px; }
+  .note h2 { font-size: clamp(26px, 2.8vw, 40px); line-height: 1.1; overflow-wrap: anywhere; }
+  .inner > nav { margin-top: clamp(80px, 11vw, 170px); }
+  .inner > nav h2 { font-size: clamp(28px, 3vw, 44px); margin-bottom: 18px; }
+  .inner > nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px 28px; font-weight: 620; }
+  @media (max-width: 860px) { .walk li, .note { grid-template-columns: minmax(0, 1fr); } }
+</style>

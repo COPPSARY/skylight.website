@@ -21,7 +21,8 @@ npm run preview    # serves dist
 | Folder | What |
 |---|---|
 | `src/pages` | One file per page |
-| `src/data` | Features, guide, and a saved copy of the releases |
+| `src/data` | Features, guide, tutorials, and a saved copy of the releases |
+| `src/components/screens.ts` | The moving drawings of the tutorials. The Discord ones follow the app's `views/guide.rs` |
 | `src/island` | The island: springs, pull, themes, cards, songs |
 | `src/sky` | The sky and its times of day |
 | `src/scenes` | What the home page and the theme studio do |

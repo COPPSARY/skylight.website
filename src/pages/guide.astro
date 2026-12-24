@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { HANDS, KEYS, QUESTIONS } from '../data/guide';
+import { TUTORIALS } from '../data/tutorials';
 import { ISSUES, path } from '../data/site';
 ---
 <Base name="Guide" time="morning" og="guide"
@@ -25,10 +26,16 @@ import { ISSUES, path } from '../data/site';
       </ul>
       <p class="fine" style="margin-top:28px">These work on this page too. On a Mac, press Control and Option instead of Ctrl and Alt. In the app you can change them under Shortcuts, which also tells you when another app already uses one.</p>
     </section>
+    <section id="tutorials">
+      <h2>Tutorials</h2>
+      <ul class="lessons">
+        {TUTORIALS.map((t) => <li><h3><a href={path(`/guide/${t.slug}/`)}>{t.name}</a></h3><p>{t.about}</p></li>)}
+      </ul>
+    </section>
     <section id="questions">
       <h2>Questions</h2>
       <div class="asked">
-        {QUESTIONS.map(([q, a]) => <details name="questions"><summary><h3>{q}</h3></summary><p>{a}</p></details>)}
+        {QUESTIONS.map(([q, a, slug]) => <details name="questions"><summary><h3>{q}</h3></summary><p>{a}{slug && <> <a href={path(`/guide/${slug}/`)}>Show me, step by step</a>.</>}</p></details>)}
       </div>
       <p style="margin-top:36px">Something else? <a href={ISSUES}>Ask on GitHub</a>, see <a href={path('/features/#systems')}>what differs between systems</a>, or read about <a href={path('/privacy/')}>your data</a>.</p>
     </section>
@@ -60,6 +67,10 @@ import { ISSUES, path } from '../data/site';
   .caps { display: flex; gap: 10px; }
   kbd { display: grid; place-items: center; min-width: clamp(64px, 7vw, 104px); height: clamp(64px, 7vw, 104px); padding: 0 18px; border-radius: 20px 6px 14px 6px; background: var(--ink); color: var(--paper); font: 600 clamp(18px, 1.8vw, 26px) Inter, sans-serif; box-shadow: 0 7px 0 #3a5b8c; transition: transform 0.12s, box-shadow 0.12s; }
   kbd.down { transform: translateY(6px); box-shadow: 0 1px 0 #3a5b8c; }
+  .lessons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .lessons li { position: relative; padding: clamp(22px, 2.4vw, 34px); border-radius: var(--pane); background: var(--veil); }
+  .lessons a::after { content: ''; position: absolute; inset: 0; }
+  .lessons p { margin-top: 10px; }
   .asked { max-width: 900px; }
   details { border-top: 1px solid var(--line); }
   summary { display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; }
