@@ -317,7 +317,8 @@ test('the Mac notch changes its layout', async (t) => {
   const first = await wide();
   for (const [layout, times] of [['short', 1.3], ['long', 1.8], ['both', 1.8]]) {
     await t.click(`fieldset label:has([value=${layout}])`);
-    await t.waitForTimeout(900);
+    // Until it stands still, however slow the machine is.
+    await t.waitForFunction(() => !document.querySelector('.camera').getAnimations({ subtree: true }).length);
     assert.ok(await wide() > first * times, layout);
     assert.deepEqual(await t.evaluate((q) => { const s = getComputedStyle(document.querySelector(q)); return [s.opacity, s.visibility]; }, `.part.${layout}`), ['1', 'visible'], layout);
   }
