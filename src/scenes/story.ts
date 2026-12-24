@@ -43,6 +43,12 @@ function music(stop: AbortSignal) {
 
 export function startStory(ends: AbortController) {
   const stop = ends.signal;
+  // How tall each scene is, for the phones it does not fit on.
+  const sizes = new ResizeObserver((all) => {
+    for (const { target } of all) (target as HTMLElement).style.setProperty('--high', `${(target as HTMLElement).offsetHeight}px`);
+  });
+  for (const el of document.querySelectorAll('.stage')) sizes.observe(el);
+  stop.addEventListener('abort', () => sizes.disconnect());
   // One thing after the other, so the page can answer in between.
   const media = gsap.matchMedia();
   const rest = [
@@ -74,7 +80,7 @@ function perform(media: gsap.MatchMedia, ask: { play(): void }, stars: (progress
       ScrollTrigger.create({
         trigger: el, start: 'top 45%', end: 'bottom 45%',
         onToggle: ({ isActive }) => {
-          const card = (el.dataset.scene || null) as Parameters<typeof island.scene>[0];
+          const card = ((matchMedia('(max-width: 860px)').matches && el.dataset.sceneSmall) || el.dataset.scene || null) as Parameters<typeof island.scene>[0];
           if (!isActive) {
             if (card) island.scene(null);
             if (el.id === 'look') island.tryOn(null);

@@ -18,6 +18,12 @@
 .last .start { margin-top: clamp(30px, 5vw, 70px); }
 .last { min-height: 120svh; }
 
+/* The badge of Product Hunt, as they made it. The words show if it cannot load. */
+.hunt { display: block; border-radius: 10px; font-weight: 600; text-decoration: none; transition: scale 0.35s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.hunt:hover { scale: 1.04; }
+.hunt:active { scale: 0.96; }
+.hunt img { display: block; }
+
 /* Written by the notes of the newest release, so it has to fit any text. */
 .news { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 36px clamp(28px, 6vw, 110px); padding: clamp(140px, 24vh, 260px) var(--side) 0; }
 .news ul { margin: 0 0 36px; padding: 0; list-style: none; }
@@ -70,9 +76,13 @@
 @media (pointer: coarse) { #power { display: none; } }
 @media (max-width: 860px) {
   .start, .news { grid-template-columns: minmax(0, 1fr); }
-  .stage { grid-template: minmax(0, 1fr) auto auto / 1fr; gap: 18px; padding-top: 350px; }
-  #ai .stage { padding-top: 256px; }
-  #look .stage { padding-top: 368px; }
+  /* What does not fit on a small phone is not squeezed. The scene is then taller
+     than the screen, and stands still once its last line is in view. */
+  .stage { grid-template: minmax(min-content, 1fr) auto auto / minmax(0, 1fr); gap: 18px; height: auto; min-height: 100svh; top: min(0px, 100svh - var(--high, 0px)); padding-top: 350px; padding-bottom: 28px; }
+  #ai .stage { padding-top: 322px; }
+  #look .stage { padding-top: 172px; }
+  #look .tell p + p { display: none; }
+  #term { height: clamp(104px, 100svh - 650px, 290px); }
   #alerts .stage { padding-top: 150px; }
   #pull .stage { padding-top: 170px; }
   .stage h2 { grid-area: 2 / 1; }
@@ -83,13 +93,20 @@
   .chips button { grid-column: span 2; height: clamp(88px, 15svh, 130px); padding: 12px 14px; font-size: 14px; border-radius: 26px 6px 14px 6px !important; }
   .chips svg { width: 26px; height: 26px; }
   .swatches { grid-template-columns: repeat(5, 1fr); }
+  .swatches { gap: 12px 6px; }
   .swatches button { font-size: 12px; gap: 4px; }
-  .swatches i { height: 44px; border-radius: 20px 5px 10px 5px; }
+  .swatches i { height: clamp(34px, 11svh - 36px, 84px); border-radius: 20px 5px 10px 5px; }
   .row .button { min-height: 48px; padding: 0 20px; font-size: 16px; }
+}
+@media (max-width: 860px) and (max-height: 780px) {
+  .stage { gap: 14px; padding-bottom: 20px; }
+  .stage h2 { font-size: 34px; }
+  .tell p { font-size: 15px; }
+  #ai .tell p + p { display: none; }
 }
 /* Too low or too calm for pictures that stand still: let everything flow. */
 @media (max-height: 640px), (prefers-reduced-motion: reduce) {
   .scene, .night { height: auto; min-height: 100svh; }
-  .stage { position: relative; height: auto; min-height: 100svh; }
+  .stage { position: relative; top: 0; height: auto; min-height: 100svh; }
   .stage > :not(h2, .tell) { min-height: 160px; }
 }

@@ -1,6 +1,6 @@
 # Skylight website
 
-The website of [Skylight](https://github.com/COPPSARY/skylight), a live island for Windows, Mac and Linux.
+The website of [Skylight](https://github.com/COPPSARY/skylight), a dynamic island for Windows, Mac and Linux.
 Its menu is a working copy of the island.
 
 Address: https://coppsary.github.io/skylight.website/

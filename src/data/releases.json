@@ -1,5 +1,30 @@
 [
   {
+    "tag": "v0.8.3",
+    "name": "Skylight 0.8.3",
+    "date": "2026-12-24T09:07:17Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.3",
+    "body": "**New**\n- Three themes with a picture of their own: Edgerunners, Spider-Man and Hunter x Hunter. You can use your own picture in them instead.\n- A Christmas theme that is a snow globe, with trees and lights. The snow and the tree each have a switch, and work with any theme.\n- Every theme can have round, cut or slashed corners, an outline in any colour and up to 4 pixels wide, and a picture you can zoom and move.\n- The full lyrics can open beside the player instead of over it. Turn on \"Lyrics beside the player\" under \"Music\" in settings.\n- On GNOME 45 or newer, a small extension lets the island hide over any window, blur what is behind its glass, and bring your player to the front.\n\n**Better**\n- On Windows, glass themes now show in screenshots and screen sharing. Where that is not possible, the island stays out of them as before.\n- \"Calls\" in settings says whether Discord and Telegram are connected. There is a new guide for Telegram on Windows, and the one for Discord can be opened at any time.\n- Telegram from the Microsoft Store is offered right away, not only after its first message.\n- There is a guide for each system, and for using the island, on the project page.\n\n**Fixed**\n- On Linux, the island no longer stays unseen when it is the first program to start, or opens by itself after a full screen app closes.\n\n**Install or update**\n\n| System | Download | Then |\n|---|---|---|\n| Windows 11 | `SkylightSetup.exe` | Open it. Your settings are kept. |\n| macOS 13 or later | `skylight-macos.dmg` | Open it, drag Skylight onto Applications, and open it there. |\n| Ubuntu 22.04 or newer, with GNOME | `skylight-linux-x86_64.tar.gz` | Unpack it and run `./skylight-linux-x86_64/install.sh`. |\n\n- **macOS stops it the first time**, because Apple has not checked the app. Allow it in System Settings, under Privacy & Security, with \"Open Anyway\".\n- Windows may warn you, because the programs are not signed.\n- On GNOME, sign out and in once after installing, so the extension loads.\n- If you prefer scripts on Windows, use `skylight.zip`: unpack all of it and double-click `Install`.\n\n**Good to know**\n- When it opens, the island adds a few entries to the settings of each AI tool it finds, after saving a copy. Turning a tool off under \"AI tools\" removes them.\n",
+    "files": {
+      "windows": {
+        "name": "SkylightSetup.exe",
+        "size": 3439129,
+        "sha256": "325bc574dbe11613f54ed2dfc41da4df1a33e6f5b5f6185453c50cf85e1d68a1"
+      },
+      "mac": {
+        "name": "skylight-macos.dmg",
+        "size": 4124002,
+        "sha256": "63e06b3d4a4b68a80ed151090a87c8c50b202128e29f20c3522ebc64fae44748"
+      },
+      "linux": {
+        "name": "skylight-linux-x86_64.tar.gz",
+        "size": 4323282,
+        "sha256": "7ba188e438c8712fedf5ddaa5a572979cbeafcf342065ea9dc0088d473dcf0b5"
+      }
+    },
+    "built": true
+  },
+  {
     "tag": "v0.8.2",
     "name": "Skylight 0.8.2",
     "date": "2026-12-23T17:13:46Z",

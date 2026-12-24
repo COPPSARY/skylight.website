@@ -7,11 +7,20 @@ export const RELEASES = `${REPO}/releases`;
 /** Where anyone can ask Microsoft to look at a file. */
 export const CHECK = 'https://www.microsoft.com/wdsi/filesubmission';
 export const ISSUES = `${REPO}/issues`;
+/** The launch, and Product Hunt's own badge for it, which counts the votes. */
+export const PRODUCT_HUNT = {
+  to: 'https://www.producthunt.com/products/skylight-5?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-skylight-5',
+  badge: 'https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1379889&theme=neutral',
+};
 export interface File { name: string; size: number; sha256: string }
 export interface Release { tag: string; name: string; date: string; url: string; body: string; files: Partial<Record<System, File>>; built: boolean }
 export const RELEASE_LIST = releases as Release[];
 export const LATEST = RELEASE_LIST[0];
 export const VERSION = LATEST.tag.replace(/^v/, '');
+/** The first version with the special themes. Until it is out, the site says
+ *  nothing about them, unless it is built with NEXT=1 to look at that. */
+export const KITS_SINCE = '0.8.3';
+export const HAS_KITS = !!process.env.NEXT || VERSION.localeCompare(KITS_SINCE, 'en', { numeric: true }) >= 0;
 /** The files themselves. Only the download page links to them, so people read
  *  about them first. They are of the version shown, so the checksums always fit. */
 export const FILES = Object.fromEntries(SYSTEMS.map((s) => {

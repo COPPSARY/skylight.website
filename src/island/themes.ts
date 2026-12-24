@@ -12,6 +12,8 @@ export interface Theme {
   edge: number;
   shine: number;
   round: number;
+  /** A special theme, with a look of its own. */
+  kit?: KitId;
 }
 
 export const LIMITS = {
@@ -39,6 +41,45 @@ export const PRESETS: Preset[] = [
   ['Picture', 'picture', [0, 0, 0], 38, 0, 100, 24, 0],
 ];
 
+export type KitId = 'edgerunners' | 'spider' | 'hunter' | 'christmas';
+export interface Kit {
+  id: KitId;
+  name: string;
+  tint: [number, number, number];
+  cover: number;
+  edge: number;
+  shine: number;
+  line: [number, number, number];
+  /** Width of the outline. */
+  pen: number;
+  corner: 'cut' | 'slash' | 'round';
+  /** Its picture: how wide and high it is, and which part of it shows. */
+  art?: { wide: number; high: number; zoom: number; across: number; down: number };
+}
+export const KITS: Kit[] = [
+  { id: 'edgerunners', name: 'Edgerunners', tint: [36, 13, 3], cover: 60, edge: 100, shine: 0, line: [252, 238, 10], pen: 2, corner: 'cut', art: { wide: 880, high: 1100, zoom: 125, across: 4, down: 35 } },
+  { id: 'spider', name: 'Spider-Man', tint: [6, 3, 18], cover: 48, edge: 100, shine: 0, line: [255, 36, 60], pen: 2, corner: 'slash', art: { wide: 739, high: 415, zoom: 100, across: 50, down: 30 } },
+  { id: 'hunter', name: 'Hunter x Hunter', tint: [4, 14, 5], cover: 54, edge: 100, shine: 0, line: [168, 255, 32], pen: 2, corner: 'cut', art: { wide: 1100, high: 619, zoom: 130, across: 0, down: 35 } },
+  { id: 'christmas', name: 'Christmas', tint: [98, 10, 22], cover: 100, edge: 70, shine: 22, line: [255, 205, 110], pen: 1, corner: 'round' },
+];
+export const kitOf = (t: Theme) => KITS.find((k) => k.id === t.kit);
+/** Takes over a special theme, but keeps the size of the corners. */
+export function dressKit(id: string, round = 42): Theme {
+  const k = KITS.find((k) => k.id === id) ?? KITS[0];
+  return { back: k.art ? 'picture' : 'solid', tint: [...k.tint], cover: k.cover, blur: 0, vivid: 100, edge: k.edge, shine: k.shine, round, kit: k.id };
+}
+
+/** An island with its corners cut, as the points of a polygon. `inside` is how
+ *  far within the outline it runs. */
+export function cutOut(w: number, h: number, cut: number, slash: boolean, inside = 0) {
+  const [a, b, c, d] = [inside, inside, w - inside, h - inside];
+  const e = inside ? cut - inside * (2 - Math.SQRT2) : cut;
+  const at: [number, number][] = slash
+    ? [[a + e, b], [c, b], [c, d - e], [c - e, d], [a, d], [a, b + e]]
+    : [[a + e, b], [c - e, b], [c, b + e], [c, d - e], [c - e, d], [a + e, d], [a, d - e], [a, b + e]];
+  return [...at, at[0]];
+}
+
 /** Takes over a preset, but keeps the corners. */
 export function preset(index: number, round = 42): Theme {
   const [, back, tint, cover, blur, vivid, edge, shine] = PRESETS[index] ?? PRESETS[0];
@@ -47,6 +88,7 @@ export function preset(index: number, round = 42): Theme {
 
 /** The preset this still is, if nothing was changed since. */
 export function which(t: Theme) {
+  if (t.kit) return -1;
   return PRESETS.findIndex(
     ([, back, tint, cover, blur, vivid, edge, shine]) =>
       back === t.back && tint.every((v, i) => v === t.tint[i]) && cover === t.cover &&
@@ -71,6 +113,7 @@ export function tidy(raw: unknown): Theme {
   if (!['solid', 'glass', 'picture'].includes(t.back)) return preset(0);
   if (!Array.isArray(t.tint) || t.tint.length !== 3) t.tint = [0, 0, 0];
   t.tint = t.tint.map((v) => Math.max(0, Math.min(255, Math.round(Number(v) || 0)))) as Theme['tint'];
+  if (!kitOf(t)) delete t.kit;
   const brightest = Math.max(...t.tint);
   if (brightest > 255 * (LIGHT + 0.01)) {
     t.tint = t.tint.map((v) => Math.round((v / brightest) * 255 * LIGHT)) as Theme['tint'];

@@ -8,7 +8,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 const rename = (text) => text
   .replace(/Dynamic Islet is now called/g, 'The app is now called')
   .replace(/`dynamic-islet[^`]*\.zip`/gi, 'the zip')
-  .replace(/dynamic[ -]isl(et|and)/gi, 'Skylight');
+  .replace(/dynamic[ -]islet/gi, 'Skylight');
 
 /** The download page is about these files, so the newest release needs them all. */
 const FILES = { windows: 'SkylightSetup.exe', mac: 'skylight-macos.dmg', linux: 'skylight-linux-x86_64.tar.gz' };

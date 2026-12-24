@@ -1,6 +1,7 @@
 // Uses the built site like a visitor would. First: npm run build && npm run preview
 //   node scripts/e2e.mjs [base address]
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import config from '../astro.config.mjs';
@@ -150,6 +151,64 @@ test('a theme is worn, kept after a reload, and repaired if broken', async (t) =
   await t.reload();
   await t.waitForSelector('#island.ready', { state: 'attached' });
 });
+test('the special themes are there once their version is out, and the island wears them', async (t) => {
+  await t.goto(base + '/themes/');
+  const newest = JSON.parse(readFileSync(new URL('../src/data/releases.json', import.meta.url), 'utf8'))[0].tag.slice(1);
+  const out = !!process.env.NEXT || newest.localeCompare('0.8.3', 'en', { numeric: true }) >= 0;
+  assert.equal(await t.locator('button[data-kit]').count(), out ? 4 : 0);
+  const worn = () => t.evaluate(() => [document.querySelector('#island').dataset.kit, document.querySelector('.skin').style.clipPath.split(',').length]);
+  if (out) {
+    await t.waitForSelector('#island.ready', { state: 'attached' });
+    for (const [id, points] of [['edgerunners', 9], ['spider', 7], ['hunter', 9], ['christmas', 1]]) {
+      await t.click(`button[data-kit=${id}]`);
+      await t.waitForFunction((i) => document.querySelector('#island').dataset.kit === i, id);
+      await t.waitForTimeout(300);
+      assert.deepEqual(await worn(), [id, points]);
+      assert.equal(await t.locator('[data-kit][aria-pressed=true], [data-preset][aria-pressed=true]').count(), 1);
+    }
+    await t.click('button[data-kit=spider]');
+    await t.reload();
+    await t.waitForFunction(() => document.querySelector('#island').dataset.kit === 'spider');
+    await t.click('[data-preset="0"]');
+    // The shape follows with the next frame.
+    await t.waitForTimeout(300);
+    assert.deepEqual(await worn(), ['', 1]);
+  }
+});
+test('the lyrics follow the song, and come back after reading ahead', async (t) => {
+  await t.goto(base + '/');
+  await t.waitForFunction(() => document.querySelector('#lyrics').onclick);
+  await t.evaluate(() => document.querySelector('#lyrics').click());
+  await t.waitForSelector('.singing');
+  await t.locator('.sheet button').nth(4).click();
+  await t.waitForSelector('.sheet button.now:nth-child(5)');
+  await t.waitForTimeout(900);
+  const top = () => t.evaluate(() => Math.round(document.querySelector('.sheet').scrollTop));
+  const place = await top();
+  assert.ok(place > 0);
+  await t.mouse.wheel(0, -500);
+  await t.waitForSelector('.sheet.reading');
+  await t.waitForTimeout(300);
+  assert.ok(await top() < place);
+  await t.waitForSelector('.sheet:not(.reading)', { timeout: 5000 });
+  await t.waitForTimeout(900);
+  assert.equal(await top(), place);
+});
+for (const [width, height] of [[350, 700], [390, 844]]) test(`the scenes fit a phone of ${width} by ${height}`, async (t) => {
+  await t.goto(base + '/');
+  await t.waitForFunction(() => document.querySelector('#lyrics').onclick);
+  for (const id of ['music', 'ai', 'alerts', 'look']) {
+    await t.evaluate((i) => { const s = document.querySelector(`#${i}`); scrollTo(0, s.getBoundingClientRect().top + scrollY + (s.offsetHeight - innerHeight) * 0.6); }, id);
+    // Nothing on the island, on another part, or below the screen, once all has come to rest.
+    await t.waitForFunction((i) => {
+      const edge = (e) => e.getBoundingClientRect();
+      const [show, title, tell] = [':scope > :not(h2, .tell)', 'h2', '.tell'].map((q) => document.querySelector(`#${i} .stage`).querySelector(q));
+      const parts = show.children.length ? [...show.children] : [show];
+      const island = Math.max(...[...document.querySelectorAll('#island .frame, #island .bubble')].filter((e) => getComputedStyle(e).visibility !== 'hidden').map((e) => edge(e).bottom));
+      return island <= Math.min(...parts.map((e) => edge(e).top)) + 1 && Math.max(...parts.map((e) => edge(e).bottom)) <= edge(title).top + 4 && edge(tell).bottom <= innerHeight + 1;
+    }, id, { timeout: 5000 });
+  }
+}, { ...PHONE, viewport: { width, height } });
 test('trying glass on in the evening does not count as a choice', async (t) => {
   await t.goto(base + '/');
   await t.waitForTimeout(500);
@@ -397,6 +456,13 @@ test('nothing is wider than a small phone, and every link and tag is right', asy
     if (id) assert.ok((await r.text()).includes(`id="${id}"`), l);
   }
 }, { viewport: { width: 320, height: 640 } });
+test('the badge of Product Hunt is there and leads to the launch', async (t) => {
+  await t.goto(base + '/');
+  const badge = t.locator('.hero .hunt');
+  assert.ok(await badge.isVisible());
+  assert.match(await badge.getAttribute('href'), /^https:\/\/www\.producthunt\.com\/products\/skylight-5\?/);
+  assert.deepEqual(await badge.locator('img').evaluate((i) => [i.alt, i.offsetWidth, i.offsetHeight]), ['Skylight on Product Hunt', 250, 54]);
+});
 test('the home page, the changelog and the feed show the newest release', async (t) => {
   await t.goto(base + '/changelog/');
   const newest = await t.textContent('.release h2');
@@ -431,6 +497,8 @@ const jobs = [...tests];
 async function attempt(job, last) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...job.options });
   if (job.options.javaScriptEnabled !== false && !job.options.fresh) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
+  // The badge comes from another server, which must not decide if the site is published.
+  await context.route('https://api.producthunt.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="250" height="54"/>' }));
   const tab = await context.newPage();
   const errors = [];
   tab.on('pageerror', (e) => errors.push(e.message));

@@ -12,7 +12,7 @@ export const GROUPS: { id: string; name: string; intro: string; list: Feature[] 
     id: 'music', name: 'Music', intro: 'One bar for everything that plays, whatever app it comes from.',
     list: [
       { name: 'Live waveform', icon: 'note', show: 'music', text: 'Artwork, title and a waveform that follows the real sound. Click the title to go to the app that is playing.' },
-      { name: 'Synced lyrics', icon: 'quote', show: 'lyrics', text: 'Two lines at the bottom, or the whole song over the colours of its artwork. Read ahead, and it returns to the song by itself. Khmer lyrics have their own font.' },
+      { name: 'Synced lyrics', icon: 'quote', show: 'lyrics', text: 'Two lines at the bottom, or the whole song, with the line being sung in the colour of its artwork. Read ahead, and it returns to the song by itself. Khmer lyrics have their own font.' },
       { name: 'Every player', icon: 'mixer', text: 'An icon for each player, the name of the one you hear, and a volume for each app that makes sound. Star a favourite and it wins whenever it plays.' },
       { name: 'Your song stays', icon: 'star', text: 'Music apps win over web browsers, so a video in a tab does not replace your song.' },
     ],

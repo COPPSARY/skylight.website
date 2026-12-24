@@ -33,22 +33,43 @@
 .body { width: 0; height: 0; }
 .frame { position: absolute; top: 0; left: 0; contain: layout size style; will-change: transform; }
 .skin { position: absolute; inset: 0; border-radius: var(--round, 18px); overflow: hidden; }
-.content { contain: layout size style; position: absolute; top: 0; left: calc(var(--w) / -2); width: var(--w); height: 440px; touch-action: none; }
+.content { contain: layout size style; position: absolute; top: 0; left: calc(var(--w) / -2); width: var(--w); height: 480px; touch-action: none; }
 .layer { position: absolute; inset: 0; }
 .skin, .bubble::before, .ear {
   backdrop-filter: var(--behind, none);
 }
 .skin > i { position: absolute; inset: 0; border-radius: inherit; }
 .skin .tint, .bubble::before, .ear { background: var(--fill, #000); }
-.skin .shine { background: linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.07) 45%, transparent); opacity: var(--shine, 0); }
+.skin .shine { background: linear-gradient(rgb(var(--wire, 255 255 255) / 0.34), rgb(var(--wire, 255 255 255) / 0.07) 45%, transparent); opacity: var(--shine, 0); }
 .skin .edge {
-  padding: 1px;
-  background: linear-gradient(rgb(255 255 255 / var(--edge, 0.13)), rgb(255 255 255 / var(--edge-low, 0.13)) 130px);
+  padding: var(--pen, 1px);
+  background: linear-gradient(rgb(var(--wire, 255 255 255) / var(--edge, 0.13)), rgb(var(--wire, 255 255 255) / var(--edge-low, 0.13)) 130px);
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .zone[data-back='picture'] .tint, [data-back='picture'] .bubble::before, [data-back='picture'] .ear {
-  background: linear-gradient(var(--fill), var(--fill)), var(--picture) center / cover;
+  background: linear-gradient(var(--fill), var(--fill)), var(--picture) var(--spot, center) / cover;
 }
+
+/* Special themes: corners cut straight across, with a line in their colour. */
+.zone:is([data-corner='cut'], [data-corner='slash']) .skin { border-radius: 0; }
+.zone:is([data-corner='cut'], [data-corner='slash']) .edge { mask: none; background: rgb(var(--wire)); }
+.zone:is([data-corner='cut'], [data-corner='slash']) .bubble::before {
+  --diagonal: calc(var(--pill) * 0.207 + var(--pen));
+  --a: rgb(var(--wire)) var(--diagonal), transparent 0;
+  border-radius: 0;
+  background: linear-gradient(135deg, var(--a)), linear-gradient(315deg, var(--a)), linear-gradient(225deg, var(--b, var(--a))), linear-gradient(45deg, var(--b, var(--a))), linear-gradient(var(--fill), var(--fill)), var(--picture) var(--spot) / cover;
+  box-shadow: inset 0 0 0 var(--pen) rgb(var(--wire));
+  clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%);
+}
+.zone[data-corner='slash'] .bubble::before { --b: transparent 0, transparent 0; clip-path: polygon(29.3% 0, 100% 0, 100% 70.7%, 70.7% 100%, 0 100%, 0 29.3%); }
+.zone[data-kit='christmas'] .bubble::before { box-shadow: inset 0 0 0 1px rgb(var(--wire) / var(--edge)); }
+.zone .festive { display: none; }
+.zone[data-kit='christmas'] .festive { display: block; }
+.zone .festive .lights { width: 404px; }
+.zone .festive .wood { right: 24px; bottom: 4px; width: 96px; }
+.zone .festive .drift { height: 12px; }
+.zone[data-view=''] .festive :is(.wood, .drift) { display: none; }
+.zone[data-view=''] .festive .lights { width: 170px; }
 
 /* Notch: joined to the edge of the screen, with a curve on each side. */
 .ear { position: absolute; top: 0; width: 9px; height: 9px; display: none; }
@@ -134,7 +155,9 @@
 .song .title { font-size: 16px; font-weight: 640; }
 .song .artist { font-size: 14px; color: var(--dim); }
 .quote { right: 50px; top: 33px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
-.quote[aria-pressed='true'], .quote:hover { background: rgb(255 255 255 / 0.18); }
+.zone .quote { background: radial-gradient(circle, rgb(255 255 255 / 0.13) 15.5px, transparent 16px); }
+.zone .quote:hover { background: radial-gradient(circle, rgb(255 255 255 / 0.24) 15.5px, transparent 16px); }
+.zone .quote[aria-pressed='true'] { background: radial-gradient(circle, rgb(255 255 255 / 0.92) 15.5px, transparent 16px); color: #141419; }
 .card > .bars { right: 22px; top: 40px; }
 .deck { left: 22px; right: 22px; top: 94px; transition: transform 0.4s cubic-bezier(0.2, 1.1, 0.4, 1); }
 .seek { display: grid; grid-template-columns: 42px 1fr 42px; align-items: center; font-size: 12px; font-weight: 550; color: var(--dim); font-variant-numeric: tabular-nums; }
@@ -161,23 +184,19 @@
 .words .line { font-size: 16px; font-weight: 680; color: var(--song); line-height: 24px; }
 .words .after { font-size: 14px; font-weight: 560; color: rgb(255 255 255 / 0.62); }
 .words.new { animation: fresh 0.3s; }
-/* The whole song over the colours of its artwork. */
-.glass { inset: 0; opacity: 0; transition: opacity 0.35s; overflow: hidden; background: #000; }
-.glass i { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; filter: blur(50px); opacity: 0.42; animation: drift 14s infinite alternate ease-in-out; animation-play-state: paused; }
-.singing .glass i { animation-play-state: running; }
-.glass i:nth-child(1) { background: var(--a); left: -30%; top: -40%; }
-.glass i:nth-child(2) { background: var(--b); right: -35%; top: 5%; animation-duration: 19s; }
-.glass i:nth-child(3) { background: var(--c); left: 0; bottom: -60%; opacity: 0.7; animation-duration: 23s; }
-@keyframes drift { to { transform: translate(18%, 12%) scale(1.2); } }
-.sheet { left: 22px; right: 22px; top: 92px; bottom: 112px; overflow-y: auto; scrollbar-width: none; opacity: 0; visibility: hidden; transition: opacity 0.25s; mask: linear-gradient(transparent, #000 18px calc(100% - 26px), transparent); touch-action: pan-y; }
-.sheet button { display: block; width: 100%; padding: 8px 0; text-align: left; font-size: 24px; font-weight: 720; letter-spacing: -0.02em; line-height: 1.2; opacity: 0.5; transition: opacity 0.35s; }
-.sheet button:hover { opacity: 0.8; }
-.sheet button.now { opacity: 1; }
-.sheet::after { content: ''; display: block; height: 60%; }
+/* The whole song, with the sizes and the timing of the app. The line being sung
+   has the colour of the artwork, and the others blur with their distance. */
+.sheet { left: 14px; right: 14px; top: 88px; bottom: 104px; padding: 19px 0; box-sizing: border-box; overflow-y: auto; scrollbar-width: none; opacity: 0; visibility: hidden; transition: opacity 0.14s, visibility 0s 0.14s; mask: linear-gradient(transparent, #000 24px calc(100% - 24px), transparent); touch-action: pan-y; }
+.sheet::-webkit-scrollbar { display: none; }
+.zone .sheet button { display: block; width: 100%; padding: 7px 8px; text-align: left; font-size: 19px; font-weight: 680; line-height: 1.25; opacity: 0.42; scale: 0.95; transform-origin: 8px 50%; filter: blur(min(var(--far, 0) * 0.35px, 1.4px)); transition: opacity 0.38s, scale 0.38s, filter 0.38s; }
+.zone .sheet.reading button { opacity: 0.6; filter: none; }
+.zone .sheet button:hover { opacity: 0.8; }
+.zone .sheet button:active { scale: 0.92; }
+.zone .sheet button.now { color: var(--song); opacity: 1; scale: 1; filter: none; }
+.zone .sheet button.now:active { scale: 0.97; }
 .singing { height: var(--tall) !important; }
-.singing .glass { opacity: 1; }
-.singing .sheet { opacity: 1; visibility: visible; }
-.singing .deck { transform: translateY(calc(var(--tall) - 194px)); }
+.singing .sheet { opacity: 1; visibility: visible; transition: opacity 0.38s; }
+.singing .deck { transform: translateY(calc(var(--tall) - 186px)); }
 .singing .loud, .singing .words { opacity: 0; visibility: hidden; }
 
 /* AI usage */
@@ -278,7 +297,6 @@
   [data-card='menu'] small { display: none; }
   .keys { gap: 28px; }
   [data-card='memory'] { gap: 12px; padding-right: 16px; }
-  .sheet button { font-size: 21px; }
 }
 @media (pointer: coarse) {
   .zone { --pill: 42px; }
