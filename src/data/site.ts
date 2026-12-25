@@ -50,7 +50,7 @@ export const PAGES = [
 ] as const;
 
 export const MORE = [
-  { name: 'Armourless', note: 'A lighter Armoury Crate', to: 'https://armourless.vercel.app' },
+  { name: 'Skylight Control', note: 'One small panel for your laptop', to: 'https://coppsary.github.io/skylight-control.website/' },
   { name: 'Motify', note: 'Animated ads and explainers', to: 'https://app.motify.video' },
   { name: 'Subshell', note: 'A home for AI coding agents', to: 'https://coppsary.github.io/subshell/' },
 ] as const;
