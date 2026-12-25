@@ -24,7 +24,7 @@ export const VERSION = LATEST.tag.replace(/^v/, '');
 export const KITS_SINCE = '0.8.3';
 export const HAS_KITS = !!process.env.NEXT || VERSION.localeCompare(KITS_SINCE, 'en', { numeric: true }) >= 0;
 /** The first version that can browse and install plugins. The same goes for it. */
-export const STORE_SINCE = '0.8.8';
+export const STORE_SINCE = '0.8.9';
 export const HAS_STORE = !!process.env.NEXT || VERSION.localeCompare(STORE_SINCE, 'en', { numeric: true }) >= 0;
 /** The public list of plugins. */
 export const PLUGINS = 'https://github.com/COPPSARY/skylight-plugins';
