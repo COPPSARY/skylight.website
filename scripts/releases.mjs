@@ -52,13 +52,17 @@ async function save() {
   console.log(`Saved ${list.length} releases, newest ${newest.tag}`);
 }
 
-for (let left = 2; ; left--) {
+// Now and then GitHub is unavailable for a moment, which should not stop the site.
+// On your own computer the saved copy is there, so it does not wait as long.
+const PAUSES = process.env.CI ? [3, 7, 15, 30, 60] : [3, 3];
+for (let i = 0; ; i++) {
   try {
     await save();
     break;
   } catch (error) {
-    if (left && !(error instanceof Unfit)) {
-      await wait(3000);
+    if (i < PAUSES.length && !(error instanceof Unfit)) {
+      console.log(`${error.message}. Trying again in ${PAUSES[i]} seconds`);
+      await wait(PAUSES[i] * 1000);
       continue;
     }
     if (process.env.CI) {
