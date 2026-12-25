@@ -11,7 +11,9 @@ test('every release so far has something for the home page', () => {
     const found = highlights(r.body);
     assert.equal(found?.word, 'New', r.tag);
     assert.ok(found.points.length >= 1 && found.points.length <= 4, r.tag);
-    for (const p of found.points) assert.ok(p.length < 180 && !p.includes('\n'), `${r.tag}: ${p}`);
+    // The address of a link is not shown, so it does not make a point longer.
+    const shown = found.points.map((p) => p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
+    for (const p of shown) assert.ok(p.length < 180 && !p.includes('\n'), `${r.tag}: ${p}`);
   }
 });
 
