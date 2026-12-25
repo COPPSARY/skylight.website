@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import { html } from '../data/markdown';
-import { RELEASE_LIST as releases, path } from '../data/site';
+import { RELEASE_LIST as releases, VERSION, path } from '../data/site';
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 <Base name="Changelog" time="dusk" og="changelog"
   title="Changelog: what is new in Skylight"
-  description={`What changed in each version of Skylight, the dynamic island for Windows, Mac and Linux. Newest: ${releases[0].name}, ${day(releases[0].date)}.`}>
+  description={`What changed in each version of Skylight, the dynamic island for Windows, Mac and Linux. Newest: Skylight ${VERSION}, ${day(releases[0].date)}.`}>
   <div class="inner">
     <header>
       <h1>What changed, and when</h1>
@@ -28,7 +28,10 @@ const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numer
   .prose :global(table) { display: block; overflow-x: auto; border-collapse: collapse; color: var(--soft); }
   .prose :global(:is(th, td)) { padding: 12px 24px 12px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
   .prose :global(thead th) { border: 0; color: var(--ink); }
-  .prose :global(code) { overflow-wrap: anywhere; }
+  .prose { min-width: 0; overflow-wrap: anywhere; }
+  .prose :global(:is(img, video)) { max-width: 100%; height: auto; }
+  .prose :global(pre) { overflow-x: auto; }
+  .prose :global(:is(table, pre)) { overflow-wrap: normal; }
   .prose :global(strong) { color: var(--ink); }
   @media (max-width: 860px) { .release { grid-template-columns: minmax(0, 1fr); } .when { position: static; } }
 </style>

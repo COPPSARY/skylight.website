@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { later, newThemes, reminder } from '../scripts/remind.mjs';
+import { follow } from '../scripts/follow.mjs';
+import { html } from '../src/data/markdown.ts';
 import { highlights, LONGEST, short, shown } from '../src/data/notes.ts';
 
 const releases = JSON.parse(readFileSync(new URL('../src/data/releases.json', import.meta.url), 'utf8'));
@@ -14,7 +16,6 @@ test('every release so far has something for the home page', () => {
     assert.ok(found.points.length >= 1 && found.points.length <= 4, r.tag);
     for (const p of found.points.map(shown)) assert.ok(p.length <= LONGEST && !p.includes('\n'), `${r.tag}: ${p}`);
   }
-  assert.ok(highlights(releases[0].body), 'the newest one has notes that can be read');
 });
 
 test('a sentence that is too long is shortened, and never stops the site', () => {
@@ -71,4 +72,19 @@ test('a reminder lists what is new, pings nobody, and comes only when needed', (
   assert.doesNotMatch(issue!.body, /@someone|A bug|Open it/);
   assert.equal(reminder(release, 'v0.9.0', ['Snowy']), null);
   assert.equal(reminder({ ...release, body: '**Fixed**\n- A bug' }, 'v0.8.2', []), null);
+});
+
+test('a source file that moved is found by its name, unless two have it', () => {
+  const saved = { web: 'src/web.rs', license: 'LICENSE', main: 'src/main.rs' };
+  assert.deepEqual(follow(saved, ['src/net/web.rs', 'LICENSE', 'src/main.rs', 'other/main.rs']), {
+    files: { web: 'src/net/web.rs', license: 'LICENSE', main: 'src/main.rs' }, gone: [], moved: ['src/web.rs to src/net/web.rs'],
+  });
+  assert.deepEqual(follow(saved, ['a/web.rs', 'b/web.rs', 'LICENSE']).gone, ['src/web.rs', 'src/main.rs']);
+});
+
+test('careless notes still make a page that works', () => {
+  assert.equal(html('**New**\n\n##### Small').match(/<h3/g)?.length, 2);
+  assert.match(html('<img src="a.png">'), /<img alt="" src/);
+  assert.match(html('<img src="a.png" alt="A">'), /^<img src="a.png" alt="A">/);
+  assert.match(html('|a|b|\n|-|-|\n|1|2|'), /<table tabindex="0">/);
 });

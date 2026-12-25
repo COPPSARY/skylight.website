@@ -3,6 +3,7 @@
 // what the site shows now. On your own computer the saved copy stays in use.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
+import { follow } from './follow.mjs';
 
 // The app's old name stays off the site.
 const rename = (text) => text
@@ -18,10 +19,14 @@ if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITH
 /** What the site says would not fit this release. Asking again does not help. */
 class Unfit extends Error {}
 
+async function ask(what) {
+  const answer = await fetch(`https://api.github.com/repos/COPPSARY/skylight/${what}`, { headers, signal: AbortSignal.timeout(15000) });
+  if (!answer.ok) throw new Error(`GitHub said ${answer.status} for ${what}`);
+  return answer.json();
+}
+
 async function save() {
-  const answer = await fetch('https://api.github.com/repos/COPPSARY/skylight/releases?per_page=50', { headers, signal: AbortSignal.timeout(15000) });
-  if (!answer.ok) throw new Error(`GitHub said ${answer.status}`);
-  const list = (await answer.json())
+  const list = (await ask('releases?per_page=50'))
     .filter((r) => !r.draft && !r.prerelease)
     .map((r) => {
       const files = {};
@@ -41,13 +46,14 @@ async function save() {
   const missing = Object.entries(FILES).filter(([system]) => !newest.files[system]).map(([, name]) => name);
   if (missing.length) throw new Unfit(`${newest.tag} has no ${missing.join(' and no ')}`);
   // The site links to these files of the source, which can move.
-  const source = Object.values(JSON.parse(readFileSync(new URL('../src/data/source-files.json', import.meta.url), 'utf8')));
-  const gone = (await Promise.all(source.map(async (file) => {
-    const r = await fetch(`https://raw.githubusercontent.com/COPPSARY/skylight/${newest.tag}/${file}`, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
-    if (!r.ok && r.status !== 404) throw new Error(`GitHub said ${r.status} for ${file}`);
-    return r.ok ? null : file;
-  }))).filter(Boolean);
+  const links = new URL('../src/data/source-files.json', import.meta.url);
+  const saved = JSON.parse(readFileSync(links, 'utf8'));
+  const { files, gone, moved } = follow(saved, (await ask(`git/trees/${newest.tag}?recursive=1`)).tree.filter((f) => f.type === 'blob').map((f) => f.path));
   if (gone.length) throw new Unfit(`${newest.tag} no longer has ${gone.join(' and ')}. Correct src/data/source-files.json`);
+  if (moved.length) {
+    writeFileSync(links, JSON.stringify(files, null, 2) + '\n');
+    console.log(`${process.env.CI ? '::warning::' : ''}Moved in the app, so save it in src/data/source-files.json: ${moved.join(', ')}`);
+  }
   writeFileSync(new URL('../src/data/releases.json', import.meta.url), JSON.stringify(list, null, 2) + '\n');
   console.log(`Saved ${list.length} releases, newest ${newest.tag}`);
 }
