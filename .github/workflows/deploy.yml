@@ -1,7 +1,8 @@
 # Builds and tests the site. On main it then publishes it, looks at the result,
 # and opens an issue if something went wrong or a page has to be written.
 #
-# The app's repository starts this when a release is published or changed.
+# The app's repository starts this when a release is published or changed. The
+# code was tested before that, so then only what a release can change is tested.
 name: Publish the site
 
 on:
@@ -17,14 +18,20 @@ on:
 permissions:
   contents: read
 
+# A release starts this twice, as it is published and then changed. The second
+# waits for the first, as stopping it half way would look like a failure.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,6 +40,12 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: See if this code was tested before
+        id: before
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/tested.mjs
       - run: npm ci
       - run: npm run releases
         env:
@@ -44,7 +57,9 @@ jobs:
         run: |
           npm run preview -- --port 4322 > preview.log 2>&1 &
           curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4322/skylight.website/ || { cat preview.log; exit 1; }
-          npm run e2e
+          npm run e2e -- $QUICK
+        env:
+          QUICK: ${{ steps.before.outputs.tested == 'true' && '--quick' || '' }}
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -57,27 +72,14 @@ jobs:
         with:
           path: dist
 
-  publish:
-    if: github.event_name != 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    outputs:
-      address: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - id: publish
-        uses: actions/deploy-pages@v5
-
-  verify:
-    needs: publish
+  # The notes of a release are written by people who do not know this site. So
+  # a pull request is also tested with notes that are as bad as they can be.
+  careless:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      ODD: 1
     steps:
       - uses: actions/checkout@v7
         with:
@@ -85,14 +87,58 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node scripts/live.mjs "$ADDRESS" "$GITHUB_RUN_ID"
+          cache: npm
+      - run: npm ci
+      - run: node scripts/odd.mjs
+      - run: npm test
+      - run: npm run build
+      - name: Use the site like a visitor
+        run: |
+          npm run preview -- --port 4322 > preview.log 2>&1 &
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4322/skylight.website/ || { cat preview.log; exit 1; }
+          npm run e2e -- --quick
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-careless
+          path: .shots/
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url || steps.again.outputs.page_url }}
+    steps:
+      - id: publish
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # GitHub Pages is unavailable now and then.
+      - if: steps.publish.outcome == 'failure'
+        run: sleep 30
+      - id: again
+        if: steps.publish.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Look at the site that visitors get
+        run: node scripts/live.mjs "$ADDRESS" "$GITHUB_RUN_ID"
         env:
-          ADDRESS: ${{ needs.publish.outputs.address }}
+          ADDRESS: ${{ steps.publish.outputs.page_url || steps.again.outputs.page_url }}
 
   report:
     # A run that was replaced by a newer one is no failure.
     if: ${{ !cancelled() && github.event_name != 'pull_request' }}
-    needs: [build, publish, verify]
+    needs: [build, publish]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -115,20 +161,22 @@ jobs:
           text="[This run]($RUN) failed. Visitors may still see the site as it was before. The README says what a release of the app needs."
           if [ -n "$NUMBER" ]; then gh issue comment "$NUMBER" --body "$text"; else gh issue create --title "$TITLE" --body "$text"; fi
       - name: Say that it works again
-        if: needs.verify.result == 'success' && steps.issue.outputs.number
+        if: needs.publish.result == 'success' && steps.issue.outputs.number
         env:
           NUMBER: ${{ steps.issue.outputs.number }}
         run: gh issue close "$NUMBER" --comment "[This run]($RUN) published it."
-      - if: needs.verify.result == 'success'
+      - if: needs.publish.result == 'success'
         uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - if: needs.verify.result == 'success'
+      - if: needs.publish.result == 'success'
         uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: Remind of the pages written by hand
-        if: needs.verify.result == 'success'
+        if: needs.publish.result == 'success'
+        # The site is published by now, and the next run looks again.
+        continue-on-error: true
         run: node scripts/releases.mjs && node scripts/remind.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}

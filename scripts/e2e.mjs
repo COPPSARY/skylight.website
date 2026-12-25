@@ -1,12 +1,15 @@
 // Uses the built site like a visitor would. First: npm run build && npm run preview
-//   node scripts/e2e.mjs [base address]
+//   node scripts/e2e.mjs [base address] [--quick]
+// --quick is for a new release on code that was tested before: only what a
+// release can change, and nothing that depends on time.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { AxeBuilder } from '@axe-core/playwright';
 import { chromium } from 'playwright';
 import config from '../astro.config.mjs';
 
-const base = process.argv[2] ?? `http://localhost:4322${config.base}`;
+const quick = process.argv.includes('--quick');
+const base = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? `http://localhost:4322${config.base}`;
 /** Where the published site is. */
 const HOME = config.site + config.base;
 const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36';
@@ -17,6 +20,8 @@ const tests = [];
 const test = (name, run, options = {}) => tests.push({ name, run, options });
 const view = (t) => t.evaluate(() => document.querySelector('#island').dataset.view);
 const until = (t, want) => t.waitForFunction((w) => document.querySelector('#island').dataset.view === w, want, { timeout: 5000 });
+/** Something a release can change. */
+const RELEASE = { release: true };
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 test('hover opens the menu, leaving closes it', async (t) => {
@@ -270,13 +275,24 @@ test('download buttons lead to the page, and only its own button takes the file'
   assert.equal((await file).suggestedFilename(), 'SkylightSetup.exe');
   await until(t, 'status');
   assert.match(await t.textContent('[data-card=status]'), /Downloading/);
-});
-test('every download and every source file is on GitHub', async (t) => {
+}, RELEASE);
+// A made-up release (scripts/odd.mjs) has no downloads.
+if (!process.env.ODD) test('every download and every source file is on GitHub', async (t) => {
   await t.goto(base + '/download/');
   const all = await t.evaluate(() => [...document.querySelectorAll('[data-download], a[href*="/blob/"]')].map((a) => a.href));
   assert.ok(all.length >= 11);
-  await Promise.all(all.map(async (to) => assert.equal((await fetch(to, { method: 'HEAD' })).status, 200, `${to} is not there`)));
-});
+  // GitHub may be busy for a moment. Only a file that is really missing counts.
+  const status = async (to) => (await fetch(to, { method: 'HEAD', signal: AbortSignal.timeout(15000) }).catch(() => ({ status: 0 }))).status;
+  await Promise.all(all.map(async (to) => {
+    let got = await status(to);
+    for (const pause of [2000, 5000, 10000, 20000]) {
+      if (got === 200 || got === 404) break;
+      await t.waitForTimeout(pause);
+      got = await status(to);
+    }
+    assert.equal(got, 200, `${to} is not there`);
+  }));
+}, RELEASE);
 const shows = (t) => t.evaluate(() => [document.querySelector('.pick :checked').value, [...document.querySelectorAll('[data-download]')].filter((a) => a.checkVisibility()).map((a) => a.href.split('/').pop()).join()]);
 for (const [name, userAgent, want] of [
   ['Windows', WINDOWS, ['windows', 'SkylightSetup.exe']],
@@ -414,7 +430,7 @@ test('everything is there without scripts', async (t) => {
   await t.goto(base + '/download/');
   await t.click('.pick label:has([value=linux])');
   assert.ok(await t.isVisible('[data-download][href$=".tar.gz"]'), 'other systems can be picked');
-}, { javaScriptEnabled: false });
+}, { ...RELEASE, javaScriptEnabled: false });
 test('calm visitors get a calm page', async (t) => {
   await t.goto(base + '/');
   await t.waitForTimeout(600);
@@ -456,7 +472,7 @@ test('nothing is wider than a small phone, and every link and tag is right', asy
     assert.equal(r.status(), 200, l);
     if (id) assert.ok((await r.text()).includes(`id="${id}"`), l);
   }
-}, { viewport: { width: 320, height: 640 } });
+}, { ...RELEASE, viewport: { width: 320, height: 640 } });
 test('the badge of Product Hunt is there and leads to the launch', async (t) => {
   await t.goto(base + '/');
   const badge = t.locator('.hero .hunt');
@@ -482,7 +498,7 @@ test('the home page, the changelog and the feed show the newest release', async 
     assert.match(await t.textContent('#new h2'), new RegExp(`^(New|Changed|Better|Fixed) in ${newest.replaceAll('.', '\\.')}$`));
     assert.ok(await t.locator('#new li').count() >= 1);
   }
-});
+}, RELEASE);
 for (const p of PAGES) {
   test(`${p} is accessible, open and closed`, async (t) => {
     await t.goto(base + p);
@@ -493,14 +509,18 @@ for (const p of PAGES) {
     await t.keyboard.press('Control+Alt+KeyI');
     await t.waitForTimeout(400);
     assert.deepEqual(await scan(), []);
-  });
+  }, { release: !!process.env.ODD });
 }
 
 let failed = 0;
-const jobs = [...tests];
+const all = tests.filter((job) => !quick || job.options.release);
+const jobs = [...all];
+/** Those that failed while others ran beside them. */
+const again = [];
 async function attempt(job, last) {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...job.options });
-  if (job.options.javaScriptEnabled !== false && !job.options.fresh) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
+  const { release, fresh, ...options } = job.options;
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
+  if (job.options.javaScriptEnabled !== false && !fresh) await context.addInitScript(() => sessionStorage.setItem('seen', '1'));
   // The badge comes from another server, which must not decide if the site is published.
   await context.route('https://api.producthunt.com/**', (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="250" height="54"/>' }));
   const tab = await context.newPage();
@@ -522,10 +542,12 @@ async function attempt(job, last) {
   }
 }
 async function work() {
-  // Once more if it fails, as much here depends on time.
-  for (let job; (job = jobs.shift()); ) (await attempt(job, false)) || (await attempt(job, true));
+  for (let job; (job = jobs.shift()); ) if (!(await attempt(job, false))) again.push(job);
 }
 await Promise.all([1, 2, 3, 4, 5].map(work));
+// Much here depends on time, and a busy machine is slow. So what failed is tried
+// again alone, and only what fails alone as well is really broken.
+for (const job of again) (await attempt(job, false)) || (await attempt(job, true));
 await browser.close();
-console.log(`${tests.length - failed} of ${tests.length} passed`);
+console.log(`${all.length - failed} of ${all.length} passed${again.length ? `, ${again.length - failed} of them only when tried alone` : ''}`);
 process.exitCode = failed ? 1 : 0;

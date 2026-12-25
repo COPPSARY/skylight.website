@@ -33,7 +33,12 @@ Springs, pull, themes and icons follow the app's own code. If they change there,
 
 ## Publish
 
-Every push to `main` publishes the site, after the tests passed. Pull requests are only tested.
+Every push to `main` publishes the site, after the tests passed. Pull requests are only tested, once as they are
+and once with a made-up release whose notes are as careless as they can be (`scripts/odd.mjs`).
+
+The tests that take long run once for each state of the code. If the pull request or an earlier run passed with
+exactly the same files, publishing only tests what a release can change: the downloads, the links, the changelog,
+its feed, and that nothing is wider than a phone.
 
 Publishing or changing a release of the app publishes the site too, a few minutes later. The changelog, its feed,
 the download page and "New in" on the home page then show it. The app's repository starts this with its
@@ -70,7 +75,8 @@ The publish workflow stops, and the site stays as it was, unless the newest rele
 
 - can be read from GitHub
 - contains `SkylightSetup.exe`, `skylight-macos.dmg` and `skylight-linux-x86_64.tar.gz`
-- still has the source files the site links to, listed in `src/data/source-files.json`. If one moved, correct it there.
+- still has the source files the site links to, listed in `src/data/source-files.json`. One that only moved
+  is found by its name, and the run says so. Then correct it there.
 
 The download page says that GitHub built the files only if GitHub's own account uploaded them all.
 
@@ -81,6 +87,9 @@ The download page says that GitHub built the files only if GitHub's own account 
 | `npm run check` | Types |
 | `npm test` | Springs, pull and priority of the island, and reading release notes |
 | `npm run e2e` | Behaviour and accessibility, in Chrome. Needs `npm run preview -- --port 4322` |
+| `npm run e2e -- --quick` | Only what a release of the app can change |
+| `node scripts/odd.mjs` | Puts a made-up release with careless notes on top, to try. `git checkout src/data/releases.json` takes it away |
+| `node scripts/tested.mjs` | Says if this code passed all tests before |
 | `node scripts/contrast.mjs` | Measures every text against the sky behind it |
 | `node scripts/speed.mjs` | Lighthouse. Run it alone, on the same preview |
 | `npm run releases` | Saves the app's releases for the changelog |
