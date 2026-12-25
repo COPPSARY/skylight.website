@@ -5,6 +5,8 @@ Its menu is a working copy of the island.
 
 Address: https://coppsary.github.io/skylight.website/
 
+<a href="https://www.producthunt.com/products/skylight-5?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-skylight-5"><img src="https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1379889&theme=neutral&period=daily" alt="Skylight, #3 Product of the Day on Product Hunt" width="250" height="54"></a>
+
 ## Run it
 
 Needs Node 24.

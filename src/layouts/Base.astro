@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Island from '../components/Island.astro';
-import { LATEST, REPO, VERSION, path, source } from '../data/site';
+import { LATEST, PRODUCT_HUNT, REPO, VERSION, path, source } from '../data/site';
 import { TIMES, css, gradient, ink, sky, type Time } from '../sky/time';
 
 interface Props {
@@ -33,7 +33,7 @@ const data = {
       applicationCategory: 'UtilitiesApplication', operatingSystem: 'Windows 11, macOS 13 or later, Ubuntu 22.04 or newer',
       softwareVersion: VERSION, datePublished: LATEST.date.slice(0, 10), license: source('license'),
       downloadUrl: new URL(path('/download/'), Astro.site).href, releaseNotes: new URL(path('/changelog/'), Astro.site).href, image: `${home}og/home.png`,
-      isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      isAccessibleForFree: true, award: `${PRODUCT_HUNT.place} on Product Hunt`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       author: { '@type': 'Organization', name: 'COPPSARY', url: 'https://github.com/COPPSARY' }, sameAs: REPO,
     },
     { '@type': 'WebSite', '@id': `${home}#site`, name: 'Skylight', url: home },

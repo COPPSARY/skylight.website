@@ -10,6 +10,7 @@ export const ISSUES = `${REPO}/issues`;
 export const SPONSOR = 'https://github.com/sponsors/COPPSARY';
 /** The launch, and Product Hunt's own badge for the place it took that day. */
 export const PRODUCT_HUNT = {
+  place: '#3 Product of the Day',
   to: 'https://www.producthunt.com/products/skylight-5?embed=true&utm_source=badge-top-post-badge&utm_medium=badge&utm_campaign=badge-skylight-5',
   badge: 'https://api.producthunt.com/widgets/embed-image/v1/top-post-badge.svg?post_id=1379889&theme=neutral&period=daily',
 };
