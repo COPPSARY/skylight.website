@@ -2,19 +2,31 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { later, newThemes, reminder } from '../scripts/remind.mjs';
-import { highlights } from '../src/data/notes.ts';
+import { highlights, LONGEST, short, shown } from '../src/data/notes.ts';
 
 const releases = JSON.parse(readFileSync(new URL('../src/data/releases.json', import.meta.url), 'utf8'));
 
 test('every release so far has something for the home page', () => {
   for (const r of releases) {
     const found = highlights(r.body);
-    assert.equal(found?.word, 'New', r.tag);
+    // One with only fixes shows those, and one without lists nothing at all.
+    if (!found) continue;
     assert.ok(found.points.length >= 1 && found.points.length <= 4, r.tag);
-    // The address of a link is not shown, so it does not make a point longer.
-    const shown = found.points.map((p) => p.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
-    for (const p of shown) assert.ok(p.length < 180 && !p.includes('\n'), `${r.tag}: ${p}`);
+    for (const p of found.points.map(shown)) assert.ok(p.length <= LONGEST && !p.includes('\n'), `${r.tag}: ${p}`);
   }
+  assert.ok(highlights(releases[0].body), 'the newest one has notes that can be read');
+});
+
+test('a sentence that is too long is shortened, and never stops the site', () => {
+  const link = '[Skylight Control](https://github.com/COPPSARY/skylight-control)';
+  assert.equal(short(`${link} is new.`), `${link} is new.`);
+  // The address of a link is not shown, so it does not make a point longer.
+  const fits = `${link} ${'word '.repeat(30).trim()}`;
+  assert.equal(short(fits), fits);
+  const long = short(`${link} shows **much**, ${'and more, '.repeat(30)}`);
+  assert.ok(long.length <= LONGEST && long.endsWith('…'), long);
+  assert.doesNotMatch(long, /\*|\[|https/);
+  assert.ok(short('x'.repeat(500)).length <= LONGEST);
 });
 
 test('only the first sentence is used, and only of the first four points', () => {

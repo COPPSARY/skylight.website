@@ -1,5 +1,105 @@
 [
   {
+    "tag": "v0.8.7",
+    "name": "Skylight 0.8.7",
+    "date": "2026-12-25T11:27:01Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.7",
+    "body": "**New**\n- Apps with a plugin can show a short alert on the island. The first is [Skylight Control](https://github.com/COPPSARY/skylight-control) 0.2.1, for fan mode, microphone, brightness and refresh rate. Its plugin has to be turned on under \"Plugins\" in settings. [How it works](https://github.com/COPPSARY/skylight/blob/v0.8.7/docs/plugins.md#alerts)\n\n**Better**\n- When `sky` cannot find or start a command, the island says so. Before, only the terminal did.\n\nThanks to lzhgus for the work on `sky`.\n\n**Install or update**\n\n| System | Download | Then |\n|---|---|---|\n| Windows 11 | `SkylightSetup.exe` | Open it. Your settings are kept. |\n| macOS 13 or later | `skylight-macos.dmg` | Open it, drag Skylight onto Applications, and open it there. |\n| Ubuntu 22.04 or newer, with GNOME or KDE Plasma | `skylight-linux-x86_64.tar.gz` | Unpack it and run `./skylight-linux-x86_64/install.sh`. |\n\n- **macOS stops it the first time**, because Apple has not checked the app. Allow it in System Settings, under Privacy & Security, with \"Open Anyway\".\n- Windows may warn you, because the programs are not signed.\n- On GNOME, sign out and in once after installing, so the extension loads.\n- If you prefer scripts on Windows, use `skylight.zip`: unpack all of it and double-click `Install`.\n\n**Good to know**\n- When it opens, the island adds a few entries to the settings of each AI tool it finds, after saving a copy. Turning a tool off under \"AI tools\" removes them.\n- KDE Plasma was tried with version 5.27. Plasma 6 should work, but has not been tried.\n- Plugins and their alerts, the light themes Ribbon and Angel, and Chinese have not been tried by hand on a Mac yet.\n\n\n",
+    "files": {
+      "windows": {
+        "name": "SkylightSetup.exe",
+        "size": 3555711,
+        "sha256": "d3b976572e43489dc35dfde92b552cd12d651e837f52f3d5c414f9bd09b6aed2"
+      },
+      "mac": {
+        "name": "skylight-macos.dmg",
+        "size": 4455065,
+        "sha256": "a72e910db46f92ea223fc6beb3e40566ab14b8fd9d10a6a6f0892be81f189da5"
+      },
+      "linux": {
+        "name": "skylight-linux-x86_64.tar.gz",
+        "size": 4556969,
+        "sha256": "b33200774010945ae19a51d90c8d318130faaddd4c95b63c462077b6e5fde795"
+      }
+    },
+    "built": true
+  },
+  {
+    "tag": "v0.8.6",
+    "name": "Skylight 0.8.6",
+    "date": "2026-12-25T09:47:42Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.6",
+    "body": "**New**\n- Plugins: small programs that show their own card on the island, with buttons. Put one in the plugins folder and turn it on under \"Plugins\" in settings. Every plugin is off until you turn it on, and it can do all that you can, so only turn on those you trust. [How to make one](https://github.com/COPPSARY/skylight/blob/v0.8.6/docs/plugins.md)\n- [Skylight Control](https://github.com/COPPSARY/skylight-control), for ASUS laptops on Windows, is the first app with a plugin. Turn on \"Show in Skylight\" there, then turn it on in Skylight.\n- Skylight in Simplified Chinese. It is chosen by itself on a Chinese desktop, and can be changed in settings, under General.\n- Two light themes: Ribbon and Angel.\n- Undo in the to-do list. A ticked task is crossed out before it goes, and can be brought back.\n\n**Better**\n- Changes you make in `settings.txt` are used right away, without starting Skylight again.\n- Open cards are as wide as a longer bar, with no empty space beside them.\n- \"Lyrics beside the player\" now shows the lyrics when the card opens.\n\nThanks to codeiscool772, xxSwar4jxx, imposter-dot-com and XXingBB for their work on this version.\n\n**Install or update**\n\n| System | Download | Then |\n|---|---|---|\n| Windows 11 | `SkylightSetup.exe` | Open it. Your settings are kept. |\n| macOS 13 or later | `skylight-macos.dmg` | Open it, drag Skylight onto Applications, and open it there. |\n| Ubuntu 22.04 or newer, with GNOME or KDE Plasma | `skylight-linux-x86_64.tar.gz` | Unpack it and run `./skylight-linux-x86_64/install.sh`. |\n\n- **macOS stops it the first time**, because Apple has not checked the app. Allow it in System Settings, under Privacy & Security, with \"Open Anyway\".\n- Windows may warn you, because the programs are not signed.\n- On GNOME, sign out and in once after installing, so the extension loads.\n- If you prefer scripts on Windows, use `skylight.zip`: unpack all of it and double-click `Install`.\n\n**Good to know**\n- When it opens, the island adds a few entries to the settings of each AI tool it finds, after saving a copy. Turning a tool off under \"AI tools\" removes them.\n- KDE Plasma was tried with version 5.27. Plasma 6 should work, but has not been tried.\n- Plugins, the new themes and Chinese have not been tried by hand on a Mac yet.\n\n",
+    "files": {
+      "windows": {
+        "name": "SkylightSetup.exe",
+        "size": 3553022,
+        "sha256": "f92f620057acfc400bddb123ad4654dd9e09efb44dd6522cff87d4d8bef187b5"
+      },
+      "mac": {
+        "name": "skylight-macos.dmg",
+        "size": 4445953,
+        "sha256": "8d5209f6a91296da4fc6f5c2cc9bbabeb5914c6943cc7b3536fc03831c9432a8"
+      },
+      "linux": {
+        "name": "skylight-linux-x86_64.tar.gz",
+        "size": 4553023,
+        "sha256": "fef6f0ab73a789466e093279d727d9710383cdd99afcdf12da72713030352c8a"
+      }
+    },
+    "built": true
+  },
+  {
+    "tag": "v0.8.5",
+    "name": "Skylight 0.8.5",
+    "date": "2026-12-24T16:40:41Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.5",
+    "body": "**New**\n- You can now support Skylight. \"Support Skylight\" in settings, under General, opens our [GitHub Sponsors page](https://github.com/sponsors/COPPSARY). It is optional, and nothing else changes if you do not.\n\nThis is a small update. If you come from 0.8.3 or older, see also [what is new in 0.8.4](https://github.com/COPPSARY/skylight/releases/tag/v0.8.4).\n\n**Install or update**\n\n| System | Download | Then |\n|---|---|---|\n| Windows 11 | `SkylightSetup.exe` | Open it. Your settings are kept. |\n| macOS 13 or later | `skylight-macos.dmg` | Open it, drag Skylight onto Applications, and open it there. |\n| Ubuntu 22.04 or newer, with GNOME or KDE Plasma | `skylight-linux-x86_64.tar.gz` | Unpack it and run `./skylight-linux-x86_64/install.sh`. |\n\n- **macOS stops it the first time**, because Apple has not checked the app. Allow it in System Settings, under Privacy & Security, with \"Open Anyway\".\n- Windows may warn you, because the programs are not signed.\n- On GNOME, sign out and in once after installing, so the extension loads.\n- If you prefer scripts on Windows, use `skylight.zip`: unpack all of it and double-click `Install`.\n\n**Good to know**\n- When it opens, the island adds a few entries to the settings of each AI tool it finds, after saving a copy. Turning a tool off under \"AI tools\" removes them.\n- KDE Plasma was tried with version 5.27. Plasma 6 should work, but has not been tried.\n\n",
+    "files": {
+      "windows": {
+        "name": "SkylightSetup.exe",
+        "size": 3451200,
+        "sha256": "ec94a63ad09bcf58bf7fdd6596b39dfab7fc3fbbe7a7528efa72fc7b3ee7fd1c"
+      },
+      "mac": {
+        "name": "skylight-macos.dmg",
+        "size": 4161122,
+        "sha256": "8950dfa5e07a85e7c25269051d1d03fc0415048b0f0eab384d1389a8be7ec2ab"
+      },
+      "linux": {
+        "name": "skylight-linux-x86_64.tar.gz",
+        "size": 4396874,
+        "sha256": "93423eacc1858afe824c79d0507fb0b07ef97eae98cf514f6f56786614135480"
+      }
+    },
+    "built": true
+  },
+  {
+    "tag": "v0.8.4",
+    "name": "Skylight 0.8.4",
+    "date": "2026-12-24T16:03:14Z",
+    "url": "https://github.com/COPPSARY/skylight/releases/tag/v0.8.4",
+    "body": "**New**\n- A to-do list on the island, for what needs doing today. Tasks can come back every day. It is off at first: turn on \"Show to-do list\" in the right-click menu, then open the island and swipe to it.\n- Put your own things on the bar: the time, the date, the battery, how many tasks are left, and an emoji or picture. Choose them under \"Bar\" in settings.\n- AI usage can be taken off the bar, under \"Bar\" in settings. It stays on the open island, and requests still pop up.\n- Skylight now works with KDE Plasma on Linux: it hides over any app window, brings windows to the front, and has its shortcuts in KDE's own list.\n\n**Better**\n- On Windows, emoji are now in colour.\n- On a Mac, clicking the island leaves the keyboard with the app you are in, and it goes back there after you write on the island.\n\n**Install or update**\n\n| System | Download | Then |\n|---|---|---|\n| Windows 11 | `SkylightSetup.exe` | Open it. Your settings are kept. |\n| macOS 13 or later | `skylight-macos.dmg` | Open it, drag Skylight onto Applications, and open it there. |\n| Ubuntu 22.04 or newer, with GNOME or KDE Plasma | `skylight-linux-x86_64.tar.gz` | Unpack it and run `./skylight-linux-x86_64/install.sh`. |\n\n- **macOS stops it the first time**, because Apple has not checked the app. Allow it in System Settings, under Privacy & Security, with \"Open Anyway\".\n- Windows may warn you, because the programs are not signed.\n- On GNOME, sign out and in once after installing, so the extension loads.\n- If you prefer scripts on Windows, use `skylight.zip`: unpack all of it and double-click `Install`.\n\n**Good to know**\n- When it opens, the island adds a few entries to the settings of each AI tool it finds, after saving a copy. Turning a tool off under \"AI tools\" removes them.\n- KDE Plasma was tried with version 5.27. Plasma 6 should work, but has not been tried.\n",
+    "files": {
+      "windows": {
+        "name": "SkylightSetup.exe",
+        "size": 3451378,
+        "sha256": "a2cc2369ce48b16548fa8644d3bf4bc2ed051337fd086f918d03a0d853740819"
+      },
+      "mac": {
+        "name": "skylight-macos.dmg",
+        "size": 4161469,
+        "sha256": "277d51cae32112a3d6292a028b97febc101fc39d0a709303bd72975aa3da16b0"
+      },
+      "linux": {
+        "name": "skylight-linux-x86_64.tar.gz",
+        "size": 4396530,
+        "sha256": "026b06974a85a92288746c7c6ea110b4cf9ddf2bce282808c4c1c26926dee94f"
+      }
+    },
+    "built": true
+  },
+  {
     "tag": "v0.8.3",
     "name": "Skylight 0.8.3",
     "date": "2026-12-24T09:07:17Z",

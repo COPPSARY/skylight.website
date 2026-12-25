@@ -10,6 +10,7 @@ const pages = {
   features: ['/features/', 'All in one<br>small bar', 'Skylight for Windows, Mac and Linux', 'music'],
   ai: ['/ai/', 'Know<br>your limits', 'Claude Code, Codex and Antigravity', 'ai'],
   themes: ['/themes/', 'Dress<br>the island', 'Skylight for Windows, Mac and Linux', 'music'],
+  plugins: ['/plugins/', 'Add a card<br>of your own', 'Plugins for Skylight', 'menu'],
   guide: ['/guide/', 'Hover. Swipe.<br>Push it away.', 'Skylight for Windows, Mac and Linux', 'focus'],
   download: ['/download/', 'Open<br>the window', 'Skylight for Windows, Mac and Linux', 'menu'],
   privacy: ['/privacy/', 'What stays,<br>what leaves', 'Skylight for Windows, Mac and Linux', 'memory'],

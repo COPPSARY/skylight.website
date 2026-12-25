@@ -6,7 +6,7 @@ const day = new Date(LATEST.date).toLocaleDateString('en-GB', { day: 'numeric', 
 const runs = {
   windows: 'Windows 11, 64-bit Intel or AMD',
   mac: 'macOS 13 or later, Apple silicon or Intel',
-  linux: 'Ubuntu 22.04 or newer with GNOME, 64-bit Intel or AMD',
+  linux: 'Ubuntu 22.04 or newer with GNOME or KDE Plasma, 64-bit Intel or AMD',
 };
 const extra = {
   windows: [['Memory', 'About 5 MB at rest, 10 to 20 MB in use'], ['Rights', 'No administrator needed']],
@@ -43,7 +43,7 @@ const make = 'cargo build --release --workspace';
 const open = [
   ['What goes online', 'Every web request goes through this one file. Lyrics and Discord use it, and on Linux so do album covers that a player keeps online.', 'web.rs', 'web'],
   ['What it adds to your AI tools', 'The entries it writes to their settings, the copy it saves first, and how it takes them out again.', 'connect.rs', 'connect'],
-  ['What glass sees', 'How it looks at the screen behind the island on Windows, blurs it and lets it go. On a Mac the system does the blur, and on Linux nothing is looked at.', 'behind.rs', 'glass'],
+  ['What glass sees', 'How it looks at the screen behind the island on Windows, blurs it and lets it go. On a Mac the system does the blur, and on Linux a GNOME extension hands over that part of the screen.', 'behind.rs', 'glass'],
 ] as const;
 const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac'], ['Linux', 'install.sh', 'linux']] as const;
 ---
@@ -75,7 +75,7 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
         <a class="button quiet" href={REPO}>View the source code</a>
         <p class="fine" data-for="windows">Windows may warn you, because the programs are not signed. <a href="#warning">What that means</a></p>
         <p class="fine" data-for="mac">macOS stops it the first time, because Apple has not checked it. <a href="#warning">What to do</a></p>
-        <p class="fine" data-for="linux">Made for GNOME on Wayland. <a href="#limits">What it cannot do there</a></p>
+        <p class="fine" data-for="linux">Made for GNOME and KDE Plasma. <a href="#limits">What it cannot do there</a></p>
       </div>
     </header>
     <section id="before" aria-labelledby="before-title">
@@ -133,10 +133,10 @@ const setup = [['Windows', 'setup.iss', 'windows'], ['macOS', 'package.sh', 'mac
     <section class="split" id="limits" data-for="linux">
       <h2>What Linux keeps from it</h2>
       <div class="prose">
-        <p>Skylight is made for GNOME on Wayland, where it runs through XWayland. For sound it needs PipeWire, with <code>pw-dump</code>, <code>pw-record</code> and <code>wpctl</code>. The desktop does not allow everything:</p>
+        <p>Skylight is made for GNOME and KDE Plasma on Wayland, where it runs through XWayland. On GNOME 45 or newer its installer adds a small extension, so sign out and in once. For sound it needs PipeWire, with <code>pw-dump</code>, <code>pw-record</code> and <code>wpctl</code>. The desktop does not allow everything:</p>
         <ul>
-          <li>It hides by itself only over X apps in full screen. To keep it out of the way everywhere, set "Auto hide" to "Always".</li>
-          <li>Glass is clear, not blurred, as no app may look at the screen.</li>
+          <li>Without the extension or KDE Plasma, it hides by itself only over X apps. To keep it out of the way everywhere, set "Auto hide" to "Always".</li>
+          <li>On KDE Plasma, and on GNOME without the extension, glass is clear and not blurred.</li>
           <li>It cannot be left out of screenshots and screen sharing.</li>
           <li>The Discord sign-in is in a file only you can read, but it is not encrypted.</li>
         </ul>
