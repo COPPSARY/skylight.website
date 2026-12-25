@@ -181,7 +181,7 @@ export const TUTORIALS: Tutorial[] = [
     title: 'Install Skylight on Linux, step by step',
     description: 'Install Skylight on Ubuntu without root: unpack, run install.sh and add missing programs. With fixes for GLIBC_2.35 and a missing sky command.',
     heading: 'Install on Linux',
-    intro: 'Linux shows no signing warning. It installs for your user only, so the install script needs no root. It is made for Ubuntu 22.04 or newer with GNOME.',
+    intro: 'Linux shows no signing warning. It installs for your user only, so the install script needs no root. It is made for Ubuntu 22.04 or newer with GNOME or KDE Plasma.',
     steps: [
       {
         title: 'Unpack and install',

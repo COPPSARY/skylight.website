@@ -1,0 +1,107 @@
+---
+import Base from '../layouts/Base.astro';
+import { FOLDERS, LISTED, PROGRAM, SETUP } from '../data/plugins';
+import { HAS_STORE, LATEST, PLUGINS, REPO, STORE_SINCE } from '../data/site';
+const docs = `${REPO}/blob/${LATEST.tag}/docs/plugins.md`;
+---
+<Base name="Plugins" time="noon" og="plugins"
+  title="Plugins: add your own cards to the island | Skylight"
+  description="Add cards to the Skylight island on Windows, Mac and Linux. Use plugins from the public list, or make your own in any language with two small files.">
+  <div class="inner">
+    <header>
+      <h1>Add a card of your&nbsp;own</h1>
+      <p>A plugin is a small program in any language. Skylight runs it now and then, reads the card it prints, and draws it in your theme, with buttons if it has some.</p>
+      <div class="row" style="margin-top:32px">
+        <a class="button" href={PLUGINS}>See the public list</a>
+        <a class="button quiet" href="#make">Make one</a>
+      </div>
+    </header>
+
+    <section id="list">
+      <h2>To start with</h2>
+      <ul class="cards">
+        {LISTED.map((p) => <li><h3><a href={p.to}>{p.name}</a></h3><p>{p.text}</p><p class="fine">Needs: {p.needs}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="split" id="browse">
+      <h2>{HAS_STORE ? 'Browse, click, there it is' : 'Soon: browse and install'}</h2>
+      <div class="prose">
+        {HAS_STORE
+          ? <p class="since">New in {STORE_SINCE}</p>
+          : <p class="since">Coming in the next version</p>}
+        <p>In the settings, under Plugins, "Browse plugins" shows the public list, each with its logo, its author and what it needs. Install puts it on the island. When there is a newer version, Update appears beside it.</p>
+        <p><strong>The check mark</strong> means that a maintainer looked at this version. It does not mean that it is safe, as people miss things. If its files are changed later, the mark goes away.</p>
+        <p>If a plugin wants to run another command than before, it waits for your click, even if you let plugins update by themselves.</p>
+      </div>
+    </section>
+
+    <section class="split" id="use">
+      <h2>{HAS_STORE ? 'Or put it there yourself' : 'Use one today'}</h2>
+      <div class="prose">
+        <ol>
+          <li>In the settings, under Plugins, click "Open the plugins folder".</li>
+          <li>Put the folder of the plugin in it.</li>
+          <li>Come back to that page and turn it on.</li>
+          <li>Open the island and swipe sideways to its card.</li>
+        </ol>
+        <p>An app can add itself. For Skylight Control, turn on "Show in Skylight" there, then turn it on in the settings of the island.</p>
+        <dl>{FOLDERS.map(([system, folder]) => <><dt>{system}</dt><dd><code>{folder}</code></dd></>)}</dl>
+      </div>
+    </section>
+
+    <section class="split" id="safe">
+      <h2>Know who made it</h2>
+      <div class="prose">
+        <p>A plugin <strong>can do all that you can</strong>: read your files, and use the internet. Skylight does not limit it. Read it, or trust who made it, before you turn it on.</p>
+        <ul>
+          <li>Every plugin is off until you turn it on, and the switch shows the command it runs.</li>
+          <li>If that command changes, it is off again until you agree to the new one.</li>
+          <li>Its card always says "Plugin" and its name. One that asks for a password does not speak for Skylight.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="make">
+      <h2>Two files make a plugin</h2>
+      <div class="files">
+        <div><h3><code>plugin.json</code></h3><pre class="terminal" tabindex="0" aria-label="Example of plugin.json">{SETUP}</pre></div>
+        <div><h3><code>main.py</code></h3><pre class="terminal" tabindex="0" aria-label="Example of main.py">{PROGRAM}</pre></div>
+      </div>
+      <div class="prose after">
+        <p>Put both in a folder of their own in the plugins folder, turn it on, and swipe to it. On a Mac and on Linux, write <code>python3</code>. A card can also have an icon, a colour, a few lines, up to three buttons and a logo. An app that runs can show short alerts too.</p>
+        <div class="row"><a class="button" href={docs}>Read all it can do</a></div>
+      </div>
+    </section>
+
+    <section class="split" id="share">
+      <h2>Share it with everyone</h2>
+      <div class="prose">
+        <ol>
+          <li>Copy the template from the public list and change it.</li>
+          <li>Run its check, which says what is wrong, if anything.</li>
+          <li>Open a pull request. A maintainer looks at it, and then it is in the list.</li>
+        </ol>
+        <p>You choose who updates it: Skylight, or you yourself. It stays yours, under the licence you pick.</p>
+        <div class="row"><a class="button quiet" href={`${PLUGINS}/blob/main/CONTRIBUTING.md`}>How to send it in</a></div>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 6vw, 110px); align-items: start; }
+  .split h2 { margin: 0; }
+  .split .prose { padding-top: 0.6em; }
+  .since { font-weight: 640; }
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+  .cards li { position: relative; padding: clamp(22px, 2.4vw, 34px); border-radius: var(--pane); background: var(--veil); }
+  .cards a::after { content: ''; position: absolute; inset: 0; }
+  .cards p { margin-top: 10px; }
+  .files { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .files h3 { margin-bottom: 14px; }
+  .files .terminal { font-size: clamp(13px, 1.1vw, 16px); overflow-x: auto; }
+  .after { margin-top: 32px; }
+  dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 20px; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 860px) { .split, .files { grid-template-columns: minmax(0, 1fr); } }
+</style>

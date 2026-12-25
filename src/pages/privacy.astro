@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { path, source } from '../data/site';
+import { HAS_STORE, path, source } from '../data/site';
 ---
 <Base name="Privacy" time="night" og="privacy"
   title="Privacy: what Skylight reads, keeps and sends"
@@ -18,10 +18,12 @@ import { path, source } from '../data/site';
         <h3>Chat messages</h3>
         <p>The island shows who wrote, not what. The text is dropped as the notification is read, and is neither shown nor saved. The photo comes from a file of the chat app on your computer. This is off until you turn it on.</p>
         <h3>Glass themes</h3>
-        <p>On Windows, the island looks at the part of the screen behind it. That picture is blurred, kept in memory only, and replaced many times a second. On a Mac the system does the blur, and on Linux glass is clear, so Skylight does not look.</p>
+        <p>On Windows, the island looks at the part of the screen behind it. That picture is blurred, kept in memory only, and replaced many times a second. On a Mac the system does the blur, so Skylight does not look. On Linux its GNOME extension hands it that picture, and without the extension glass is clear.</p>
         <h3>Calls</h3>
         <p>Discord tells the island who is in your channel and who is talking. This is never saved, and the island does not hear or record the call. The sign-in is kept until you turn this off or uninstall: encrypted for your account on Windows, and in your keychain on a Mac. On Linux it is a file only you can read, not encrypted.</p>
         <p>During the setup guide for Discord, the island looks at your clipboard once for an app ID, which is a long number. Anything else is ignored.</p>
+        <h3>To-do</h3>
+        <p>Your tasks are in a plain file on your computer.</p>
         <h3>Sound</h3>
         <p>To draw the level bars, the island listens to what is playing. Nothing is recorded. A Mac may ask you first.</p>
         <h3>Builds and tests</h3>
@@ -33,6 +35,9 @@ import { path, source } from '../data/site';
         <p>To find synced lyrics, the title, artist and length of a song go to lrclib.net, an online lyrics service. You can turn this off. Titles from a web browser are not sent, unless you made the browser your favourite player.</p>
         <h3>Discord</h3>
         <p>If you connect it, the sign-in and the pictures of people and servers come from Discord.</p>
+        <h3>Plugins</h3>
+        <p>These are programs made by others, which can read your files and use the internet. None runs until you turn it on. <a href={path('/plugins/#safe')}>What to know before you do</a></p>
+        {HAS_STORE && <p>Opening "Browse plugins" gets the public list from GitHub, and installing gets the files from there. While you have a plugin from that list, Skylight looks for updates once a day, unless you turn that off. GitHub sees your IP address, as with any download, and nothing else is sent.</p>}
         <h3>Album covers, on Linux</h3>
         <p>Some players keep the cover of a song online and only tell its address. The island then gets the picture from there.</p>
         <h3>Screen sharing</h3>

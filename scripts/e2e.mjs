@@ -10,7 +10,7 @@ const base = process.argv[2] ?? `http://localhost:4322${config.base}`;
 /** Where the published site is. */
 const HOME = config.site + config.base;
 const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36';
-const PAGES = ['/', '/features/', '/ai/', '/themes/', '/guide/', '/download/', '/privacy/', '/changelog/',
+const PAGES = ['/', '/features/', '/ai/', '/themes/', '/plugins/', '/guide/', '/download/', '/privacy/', '/changelog/',
   '/guide/discord/', '/guide/telegram/', '/guide/windows-warning/', '/guide/mac-warning/', '/guide/linux-install/'];
 const browser = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required'] });
 const tests = [];
