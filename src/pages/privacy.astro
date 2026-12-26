@@ -1,22 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
-import { HAS_STORE, path, source } from '../data/site';
+import { CONTACT, HAS_STORE, SITE_REPO, path, source } from '../data/site';
 ---
 <Base name="Privacy" time="night" og="privacy"
-  title="Privacy: what Skylight reads, keeps and sends"
+  title="Privacy policy: what Skylight reads, keeps and sends"
   description="What Skylight reads on your computer, the few things that can leave it, such as lyrics searches, what is never saved, and how this website counts visits.">
   <div class="inner">
     <header>
       <h1>What stays, and what leaves</h1>
-      <p>Skylight sits where it sees a lot: your music, your calls, your AI sessions. So here is what it does with that.</p>
+      <p>Skylight sits where it sees a lot: your music, your calls, your AI sessions. So here is what it does with that. This is the privacy policy of Skylight and of this website.</p>
+      <p><small>Last updated 26 December 2026.</small></p>
     </header>
     <section class="two">
       <div class="prose">
         <h2>Stays on your computer</h2>
         <h3>AI sessions</h3>
-        <p>Replies of finished sessions, and commands waiting for your permission, go from the tool to the island on this computer only. They are kept in memory and never saved. What you write back goes only to the tool you answer. Prompts and account tokens are never passed on. You can turn reply text off.</p>
+        <p>Replies of finished sessions, and commands waiting for your permission, go from the tool to the island on this computer only. They are kept in memory and never saved. What you write back goes only to the tool you answer. Prompts and account tokens are never passed on. You can turn reply text off. Usage limits are kept in a small file, so a restart still has them.</p>
         <h3>Chat messages</h3>
         <p>The island shows who wrote, not what. The text is dropped as the notification is read, and is neither shown nor saved. The photo comes from a file of the chat app on your computer. This is off until you turn it on.</p>
+        <h3>Other notifications</h3>
+        <p>From the apps you pick, the island shows the title and text of a notification. They are not saved or sent. Nothing shows from an app until you pick it, and a Mac does not allow this.</p>
         <h3>Glass themes</h3>
         <p>On Windows, the island looks at the part of the screen behind it. That picture is blurred, kept in memory only, and replaced many times a second. On a Mac the system does the blur, so Skylight does not look. On Linux its GNOME extension hands it that picture, and without the extension glass is clear.</p>
         <h3>Calls</h3>
@@ -28,6 +31,8 @@ import { HAS_STORE, path, source } from '../data/site';
         <p>To draw the level bars, the island listens to what is playing. Nothing is recorded. A Mac may ask you first.</p>
         <h3>Builds and tests</h3>
         <p>The sky command shows only the program and one plain word after it, since the rest can hold secrets.</p>
+        <h3>Settings</h3>
+        <p>Your settings, and pictures you choose for the island, are files on your computer.</p>
       </div>
       <div class="prose">
         <h2>Leaves your computer</h2>
@@ -40,6 +45,10 @@ import { HAS_STORE, path, source } from '../data/site';
         {HAS_STORE && <p>Opening "Browse plugins" gets the public list from GitHub, and installing gets the files from there. While you have a plugin from that list, Skylight looks for updates once a day, unless you turn that off. GitHub sees your IP address, as with any download, and nothing else is sent.</p>}
         <h3>Album covers, on Linux</h3>
         <p>Some players keep the cover of a song online and only tell its address. The island then gets the picture from there.</p>
+        <h3>Updates</h3>
+        <p>After it opens, and then once a day, the island asks GitHub which release is the newest. The request says nothing about you or your version, though GitHub sees your IP address. A new version is downloaded only when you click Update. You can turn the check off.</p>
+        <h3>GitHub pull requests</h3>
+        <p>Off until you turn it on. The island then asks GitHub about your open and recently merged pull requests through GitHub's own tool, <code>gh</code>, which you signed in to yourself. Skylight never reads or saves your GitHub token, and keeps the answers in memory only.</p>
         <h3>Screen sharing</h3>
         <p>Others can see the island when you share your screen. A setting on Windows and Mac hides it from them, though some recorders on a Mac show it anyway. Linux has no such setting.</p>
       </div>
@@ -47,13 +56,37 @@ import { HAS_STORE, path, source } from '../data/site';
     <section>
       <h2>Check it yourself</h2>
       <div class="prose">
-        <p>Skylight is open source. Every web request it makes goes through <a href={source('web')}>one file of its code</a>, and only what is listed above uses it. <a href={path('/download/#source')}>More parts worth reading</a></p>
+        <p>Skylight is open source. Its own web requests go through <a href={source('web')}>one file of its code</a>, and only what is listed above uses it. Pull requests are asked for by <code>gh</code>. <a href={path('/download/#source')}>More parts worth reading</a></p>
       </div>
     </section>
     <section>
       <h2>This website</h2>
       <div class="prose">
         <p>It sets no cookies and has no ads. The badge on the home page comes from Product Hunt, which sees your IP address when it loads and may set a cookie of its own. Page visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which does not store your IP address. The theme you pick is stored in your browser and nowhere else. A picture you try on the island stays in the open tab. The site is hosted on GitHub Pages, and GitHub may log the addresses of visitors to keep it safe.</p>
+      </div>
+    </section>
+    <section>
+      <div class="prose policy">
+        <h2>When you pay</h2>
+        <p>A paid version is planned for Microsoft Store and Apple's App Store. The store takes your payment and handles it under its own privacy policy, <a href="https://privacy.microsoft.com/privacystatement">Microsoft's</a> or <a href="https://www.apple.com/legal/privacy/">Apple's</a>. We never get your card number. The store gives us reports of sales, and may give us reports of crashes, as your privacy settings allow.</p>
+        <p>If you sponsor us, GitHub and its payment company, Stripe, handle the money. GitHub shows us who sponsors and how much.</p>
+        <h2>When you write to us</h2>
+        <p>If you email us, we get your address and what you write, and use it to deal with your request. Our mail is Gmail, so Google holds it for us. What you post on GitHub is public.</p>
+        <h2>Why, and who else</h2>
+        <p>We use what is described here to give you what you ask for, such as lyrics or an answer to your mail. We count visits and keep the site safe because we have a fair interest in doing so.</p>
+        <p>We do not sell your information or use it for advertising. Apart from plugins you turn on, only the services described on this page get any of it, each under its own privacy rules, and they may be in other countries than yours. We would also hand over what we have if the law required it.</p>
+        <h2>How long, and how safe</h2>
+        <p>We run no server of our own, and Skylight has no accounts. What the app keeps is on your computer until you delete it. The Discord sign-in is kept until you turn that off or uninstall. The app's requests are encrypted, except for an album cover on Linux whose player gives a plain http address.</p>
+        <p>We keep an email as long as we need it for your request, or as long as the law requires.</p>
+        <h2>Your choices and rights</h2>
+        <p>You can turn off lyrics, the update check and reply text. Discord, chat notifications, pull requests and plugins stay off until you turn them on.</p>
+        <p>You can ask us what we hold about you, and to correct or delete it. Depending on where you live, such as in the EU or the UK, you can also object, ask for a copy, and complain to your data protection authority.</p>
+        <h2>Children</h2>
+        <p>Skylight is not aimed at children, and we do not knowingly collect information from them. A parent can ask us to delete what a child sent.</p>
+        <h2>Who we are</h2>
+        <p>COPPSARY, the team in Cambodia that makes Skylight. We are not a registered company. Write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a> about anything on this page.</p>
+        <h2>Changes</h2>
+        <p>If this page changes, so does the date at the top. Every earlier wording is in <a href={SITE_REPO}>this website's source</a>. See also the <a href={path('/terms/')}>terms</a> and the <a href={path('/refunds/')}>refund policy</a>.</p>
       </div>
     </section>
   </div>

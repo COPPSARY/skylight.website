@@ -1,0 +1,34 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { CONTACT, SPONSOR, path } from '../data/site';
+---
+<Legal name="Refunds" time="morning" og="refunds"
+  title="Refund policy for Skylight"
+  description="How to get money back: purchases through Microsoft Store or Apple's App Store, sponsorships on GitHub, and what to do about a wrong or double charge."
+  heading="Refund policy" intro="Skylight is free today. This is how refunds work when you do pay for something." updated="26 December 2026">
+  <h2>Bought in Microsoft Store</h2>
+  <p>Microsoft takes your payment, so Microsoft decides on refunds, under <a href="https://www.microsoft.com/en-us/store/b/returns">its own rules</a>. Apps and other digital goods are generally not returnable, unless the law where you live gives you a refund.</p>
+  <p>To ask, open your <a href="https://account.microsoft.com/billing/orders">order history</a>, find the order and choose "Request a return". If that is not offered, contact Microsoft support.</p>
+
+  <h2>Bought in Apple's App Store</h2>
+  <p>Apple takes your payment and decides on refunds. We cannot give one in Apple's place. Ask at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>: sign in, choose to request a refund, and pick what you bought.</p>
+
+  <h2>Subscriptions</h2>
+  <p>If what you bought renews, cancel it in your account with the store. This stops the next charge. Removing Skylight does not cancel it, and cancelling does not by itself give money back.</p>
+
+  <h2>Sponsorships, and money paid to us</h2>
+  <p>A <a href={SPONSOR}>sponsorship on GitHub</a> is a gift. It is not refunded, except when:</p>
+  <ul>
+    <li>you were charged twice or the wrong amount, and tell us within 14 days of the charge, or</li>
+    <li>the law where you live requires a refund.</li>
+  </ul>
+  <p>The same goes for anything else you pay to us directly. GitHub does not make refunds for sponsorships, so we send the money back ourselves.</p>
+  <p>You can <a href="https://docs.github.com/en/billing/how-tos/pay-third-parties/cancel-sponsorship">cancel a sponsorship</a> at any time. It ends on your next billing date.</p>
+
+  <h2>How to ask us</h2>
+  <p>Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Say what you paid for, the date, the amount, your GitHub name or order number, and what went wrong. Never send a card number.</p>
+  <p>For something bought in a store, the money can only come back through the store. Write to us anyway if Skylight does not work, and we will try to help.</p>
+
+  <h2>Your rights</h2>
+  <p>Nothing here takes away a right that the law where you live gives you. See also the <a href={path('/terms/')}>terms and conditions</a>.</p>
+</Legal>

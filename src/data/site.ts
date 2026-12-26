@@ -8,6 +8,10 @@ export const RELEASES = `${REPO}/releases`;
 export const CHECK = 'https://www.microsoft.com/wdsi/filesubmission';
 export const ISSUES = `${REPO}/issues`;
 export const SPONSOR = 'https://github.com/sponsors/COPPSARY';
+/** Where questions about privacy, the terms and money go. */
+export const CONTACT = 'coppsary@gmail.com';
+/** The source of this website, where every earlier wording of its pages is. */
+export const SITE_REPO = 'https://github.com/COPPSARY/skylight.website';
 /** The launch, and Product Hunt's own badge for the place it took that day. */
 export const PRODUCT_HUNT = {
   place: '#3 Product of the Day',

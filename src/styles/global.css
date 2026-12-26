@@ -78,6 +78,9 @@ code, kbd, pre { font-family: var(--mono); font-size: 0.9em; }
 .prose h3 { margin-top: 2em; }
 .prose ul, .prose ol { padding-left: 1.2em; color: var(--soft); }
 .prose li + li { margin-top: 0.4em; }
+/* Privacy, terms and refunds: many short parts, so smaller headings. */
+.policy h2 { font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1.1; }
+.policy * + h2 { margin-top: 2em; }
 
 /* What works where: a table, and on phones one small list for each row, so
    nothing is out of sight. */
