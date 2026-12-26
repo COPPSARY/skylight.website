@@ -14,6 +14,8 @@ const pages = {
   guide: ['/guide/', 'Hover. Swipe.<br>Push it away.', 'Skylight for Windows, Mac and Linux', 'focus'],
   download: ['/download/', 'Open<br>the window', 'Skylight for Windows, Mac and Linux', 'menu'],
   privacy: ['/privacy/', 'What stays,<br>what leaves', 'Skylight for Windows, Mac and Linux', 'memory'],
+  terms: ['/terms/', 'Terms and<br>conditions', 'Skylight for Windows, Mac and Linux', 'focus'],
+  refunds: ['/refunds/', 'Money<br>back', 'Skylight for Windows, Mac and Linux', 'focus'],
   changelog: ['/changelog/', 'What changed,<br>and when', 'Skylight for Windows, Mac and Linux', 'focus'],
   'discord': ['/guide/discord/', 'Connect<br>Discord', 'Skylight, step by step', 'focus'],
   'telegram': ['/guide/telegram/', 'Telegram on<br>the island', 'Skylight, step by step', 'focus'],

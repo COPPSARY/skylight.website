@@ -1,0 +1,27 @@
+---
+import type { Time } from '../sky/time';
+import Base from './Base.astro';
+
+interface Props {
+  name: string;
+  time: Time;
+  og: string;
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  /** The day the words last changed. */
+  updated: string;
+}
+const { heading, intro, updated, ...page } = Astro.props;
+---
+<Base {...page}>
+  <div class="inner">
+    <header>
+      <h1>{heading}</h1>
+      <p>{intro}</p>
+      <p><small>Last updated {updated}.</small></p>
+    </header>
+    <div class="prose policy"><slot /></div>
+  </div>
+</Base>

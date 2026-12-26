@@ -1,0 +1,53 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { CONTACT, SITE_REPO, path, source } from '../data/site';
+---
+<Legal name="Terms" time="dusk" og="terms"
+  title="Terms and conditions for Skylight"
+  description="The terms for using Skylight and this website: the licence, AI tools and plugins, paid versions from the stores, warranty, liability and which law applies."
+  heading="Terms and conditions" intro="What you can expect from us, and what we ask of you." updated="26 December 2026">
+  <h2>Who these terms are with</h2>
+  <p>These terms are between you and COPPSARY, the team that makes Skylight. We are in Cambodia, and are not a registered company. The terms cover the Skylight app, this website, and anything we sell. By using them, you agree. If you do not agree, please do not use them.</p>
+
+  <h2>Free and open source</h2>
+  <p>The source code of Skylight is under the <a href={source('license')}>MIT License</a>. That licence says what you may do with the code, and nothing here takes any of it away. Where it and these terms disagree about the code, the licence wins.</p>
+  <p>Not everything is under it. The pictures of some themes belong to their owners, and the fonts have their own licence. If you share a changed version of Skylight, do not present it as ours.</p>
+
+  <h2>Using it fairly</h2>
+  <p>Do not use Skylight or this website to break the law, to harm others, to get into computers or accounts that are not yours, or to disrupt the website or the services it relies on.</p>
+  <p>You need to be old enough to agree to these terms where you live, or have a parent or guardian who agrees for you.</p>
+
+  <h2>AI tools and your computer</h2>
+  <p>When you connect an AI tool, Skylight adds entries to that tool's settings. It can pass your answer to a tool that asks to run a command or follow a plan. Nothing is allowed without your click, so read before you allow. What the tool then does is between you and that tool.</p>
+  <p>Limits, times, lyrics and other things the island shows come from other programs and services. They can be wrong or late.</p>
+
+  <h2>Plugins</h2>
+  <p>Plugins are programs made by others. A plugin you turn on can read your files and use the internet, with all your rights. A check mark in the list means that a maintainer looked at that version, not that it is safe. Its maker is responsible for it. <a href={path('/plugins/#safe')}>What to know before you turn one on</a></p>
+
+  <h2>Other services</h2>
+  <p>Skylight works with services of others, such as Discord, Telegram, GitHub and AI tools. Their own terms apply to them. We do not control them, and a change on their side can stop a feature from working. Lyrics come from LRCLIB and belong to their owners.</p>
+
+  <h2>Paid versions</h2>
+  <p>Skylight is free today. We plan to sell a paid version through Microsoft Store and Apple's App Store. Before you pay, the store shows the price, what you get, and whether it renews. The store takes the payment, and its terms apply too. A subscription renews until you cancel it in your account with the store.</p>
+  <p>For a copy from Apple's App Store, <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple's standard licence agreement</a> applies to that copy. Where it and these terms disagree about that copy, Apple's agreement wins.</p>
+  <p>For money back, see the <a href={path('/refunds/')}>refund policy</a>.</p>
+
+  <h2>Sponsoring</h2>
+  <p>Sponsoring on GitHub is a gift that helps us keep working. It buys no product or support, unless the tier you choose says so. GitHub's terms apply to the payment.</p>
+
+  <h2>No warranty</h2>
+  <p>As far as the law allows, Skylight and this website are given as they are, without warranty of any kind. We do not promise that they work without faults, stay available, or fit what you need.</p>
+
+  <h2>Limit of liability</h2>
+  <p>As far as the law allows, we are not liable for lost data, lost profit, or other indirect harm from using Skylight or this website. For anything else, we owe you at most what you paid for Skylight in the 12 months before your claim.</p>
+  <p>This does not limit what the law does not let us limit, such as harm caused on purpose. It does not take away your rights as a buyer under the law where you live.</p>
+
+  <h2>Which law applies</h2>
+  <p>The law of Cambodia applies to these terms, and its courts decide disagreements. If you are a consumer in another country, you keep the protections of its law, and you may use its courts where that law says so. Please write to us first, so we can try to sort it out.</p>
+
+  <h2>Changes</h2>
+  <p>We may change or stop parts of Skylight, and we may change these terms. New terms apply from the date at the top, not to what happened before. Every earlier wording is in <a href={SITE_REPO}>this website's source</a>. If one part of these terms cannot be enforced, the rest still applies.</p>
+
+  <h2>Contact</h2>
+  <p>COPPSARY, Cambodia: <a href={`mailto:${CONTACT}`}>{CONTACT}</a></p>
+</Legal>
